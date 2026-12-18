@@ -1,0 +1,26 @@
+title: Synthetic Cloud IAM Credential Creation
+id: synthetic-bench-cloud-iam-0005
+status: stable
+description: Detects synthetic IAM credential creation calls from an RFC 5737 external range without MFA-backed role assumption.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  sel_iam:
+    eventSource: 'iam.amazonaws.com'
+    eventName:
+      - 'CreateAccessKey'
+      - 'CreateLoginProfile'
+    sourceIPAddress|cidr: '203.0.113.0/24'
+  filter_mfa_role:
+    userIdentity.type: 'AssumedRole'
+    additionalEventData.MFAUsed: 'Yes'
+  condition: sel_iam and not filter_mfa_role
+falsepositives:
+  - Approved synthetic IAM provisioning pipelines using MFA
+level: high
+tags:
+  - attack.persistence
+  - attack.t1098.001

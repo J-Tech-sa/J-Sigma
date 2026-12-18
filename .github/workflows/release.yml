@@ -1,0 +1,626 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify release tag matches package.json version
+        id: meta
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
+          assert.match(
+            pkg.version,
+            /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/,
+            `Invalid package.json version: ${pkg.version}`,
+          );
+          const expectedTag = `v${pkg.version}`;
+          const ref = process.env.GITHUB_REF || '';
+          const refName = process.env.GITHUB_REF_NAME || '';
+          if (ref.startsWith('refs/tags/') || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') {
+            assert.equal(
+              refName,
+              expectedTag,
+              `Tag ${refName} does not match package.json version ${pkg.version} (expected ${expectedTag})`,
+            );
+          }
+          if (process.env.GITHUB_ENV) {
+            fs.appendFileSync(process.env.GITHUB_ENV, `VERSION=${pkg.version}\n`, 'utf8');
+          }
+          if (process.env.GITHUB_OUTPUT) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\n`, 'utf8');
+          }
+          EOF
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.9.0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies (frozen, ignore-scripts)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Verify license, boundary, and repository gates
+        run: pnpm verify:gates
+
+      - name: Typecheck source and test suites
+        run: pnpm typecheck
+
+      - name: Build package artifacts
+        run: pnpm build
+
+      - name: Verify modularity, file sizes, DAG, and .d.ts hygiene
+        run: pnpm lint:file-sizes
+
+      - name: Run unit and offline WAN-egress test suite
+        run: pnpm test
+
+      - name: Verify Apache-2.0 open-core boundary
+        run: pnpm lint:boundary
+
+      - name: Verify offline benchmarks, examples, and CLI
+        run: |
+          set -euo pipefail
+          pnpm bench:verify
+          pnpm examples:verify
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+
+          const expectedVersion = process.env.VERSION;
+          assert.ok(expectedVersion, 'Missing VERSION environment variable');
+          const cliBin = 'dist/src/core/cli-bin.js';
+
+          for (const flag of ['--version', '-V', '-v']) {
+            const res = spawnSync(process.execPath, [cliBin, flag], { encoding: 'utf8' });
+            assert.equal(res.status, 0, `${flag} failed: ${res.stderr}`);
+            assert.equal(Buffer.byteLength(res.stderr, 'utf8'), 0, `${flag} emitted non-zero stderr: ${res.stderr}`);
+            assert.equal(res.stdout, `${expectedVersion}\n`, `${flag} unexpected stdout: ${res.stdout}`);
+          }
+
+          const helpRes = spawnSync(process.execPath, [cliBin, '--help'], { encoding: 'utf8' });
+          assert.equal(helpRes.status, 0, `--help failed: ${helpRes.stderr}`);
+          assert.equal(Buffer.byteLength(helpRes.stderr, 'utf8'), 0, `--help emitted non-zero stderr: ${helpRes.stderr}`);
+          assert.ok(helpRes.stdout.includes('j-sigma'), 'Missing j-sigma banner in --help');
+          for (const cmd of ['demo', 'dialects', 'validate', 'compile', 'explain', 'eval', 'parity-check']) {
+            assert.ok(helpRes.stdout.includes(cmd), `Missing command ${cmd} in --help`);
+          }
+          assert.ok(
+            helpRes.stdout.includes('Dialects: sqlite, duckdb, opensearch_dsl, splunk_spl, sentinel_kql, qradar_aql'),
+            'Missing dialect list in --help',
+          );
+
+          const demoRes = spawnSync(process.execPath, [cliBin, 'demo', '--json'], { encoding: 'utf8' });
+          assert.equal(demoRes.status, 0, `demo --json failed: ${demoRes.stderr}`);
+          assert.equal(demoRes.stderr.includes('ERR_'), false, `demo --json emitted ERR_ in stderr: ${demoRes.stderr}`);
+          const d = JSON.parse(demoRes.stdout);
+          assert.equal(d.ok, true);
+          assert.equal(d.offline, true);
+          assert.equal(d.wanEgressBytes, 0);
+          assert.equal(d.ruleId, 'j-sigma-demo-001');
+          assert.equal(d.eventCount, 3);
+          assert.deepEqual(d.matchedEventUids, ['demo-ev-001']);
+          assert.deepEqual(Object.keys(d.dialects), [
+            'sqlite',
+            'duckdb',
+            'opensearch_dsl',
+            'splunk_spl',
+            'sentinel_kql',
+            'qradar_aql',
+          ]);
+          for (const dialect of Object.values(d.dialects)) {
+            assert.equal(dialect.valid, true);
+          }
+          assert.equal(d.evaluations.sqlite.status, 'evaluated');
+          assert.equal(d.evaluations.sqlite.matchedCount, 1);
+          assert.deepEqual(d.evaluations.sqlite.matchedEventUids, ['demo-ev-001']);
+          assert.equal(d.evaluations.duckdb.status, 'evaluated');
+          assert.equal(d.evaluations.duckdb.matchedCount, 1);
+          assert.deepEqual(d.evaluations.duckdb.matchedEventUids, ['demo-ev-001']);
+          assert.equal(d.evaluations.opensearch_dsl.status, 'evaluated');
+          assert.equal(d.evaluations.opensearch_dsl.matchedCount, 1);
+          assert.deepEqual(d.evaluations.opensearch_dsl.matchedEventUids, ['demo-ev-001']);
+          EOF
+
+      - name: Pack release tarball, compute SHA-256, and run post-pack gates
+        run: |
+          set -euo pipefail
+          pnpm pack:release
+          TGZ="j-tech-sa-sigma-${VERSION}.tgz"
+          test -f ".tarballs/${TGZ}"
+          (cd .tarballs && sha256sum "${TGZ}" > "${TGZ}.sha256" && sha256sum -c "${TGZ}.sha256")
+          pnpm verify:gates
+
+      - name: Verify clean-room 5-subpath NodeNext and Bundler .tgz consumer (no @types/node)
+        run: |
+          set -euo pipefail
+          REPO_ROOT="$PWD"
+          STORE_DIR="$(pnpm store path)"
+          TGZ_ABS="$REPO_ROOT/.tarballs/j-tech-sa-sigma-${VERSION}.tgz"
+          test -f "$TGZ_ABS"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          REPO_ROOT="$REPO_ROOT" TMP_DIR="$TMP_DIR" TGZ_ABS="$TGZ_ABS" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import YAML from 'yaml';
+
+          const repoRoot = process.env.REPO_ROOT;
+          const tmpDir = process.env.TMP_DIR;
+          const tgzAbs = process.env.TGZ_ABS;
+
+          const lock = YAML.parse(fs.readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
+          const rootImp = lock?.importers?.['.'] ?? {};
+          const overrides = { '@j-tech-sa/sigma': `file:${tgzAbs}` };
+          for (const section of ['dependencies', 'optionalDependencies']) {
+            for (const [pkg, info] of Object.entries(rootImp[section] ?? {})) {
+              if (info && typeof info.version === 'string') {
+                overrides[pkg] = info.version;
+              }
+            }
+          }
+          assert.ok(overrides.yaml && overrides.zod, 'Missing locked runtime overrides in pnpm-lock.yaml');
+
+          const workspaceYaml = [
+            'packages:',
+            '  - "."',
+            'nodeLinker: isolated',
+            'blockExoticSubdeps: true',
+            'minimumReleaseAge: 0',
+            'overrides:',
+            ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
+            '',
+          ].join('\n');
+          fs.writeFileSync(path.join(tmpDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
+          fs.writeFileSync(path.join(tmpDir, '.npmrc'), 'ignore-scripts=true\n', 'utf8');
+          fs.writeFileSync(
+            path.join(tmpDir, 'package.json'),
+            `${JSON.stringify(
+              {
+                name: 'j-sigma-release-consumer',
+                version: '0.0.0',
+                private: true,
+                type: 'module',
+                dependencies: {
+                  '@j-tech-sa/sigma': `file:${tgzAbs}`,
+                },
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+          EOF
+
+          pnpm --dir "$TMP_DIR" install --offline --ignore-scripts --store-dir "$STORE_DIR"
+          test ! -d "$TMP_DIR/node_modules/@types/node"
+
+          TMP_DIR="$TMP_DIR" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const tmpDir = process.env.TMP_DIR;
+          const subpaths = [
+            '@j-tech-sa/sigma',
+            '@j-tech-sa/sigma/core',
+            '@j-tech-sa/sigma/compiler',
+            '@j-tech-sa/sigma/dialects',
+            '@j-tech-sa/sigma/duckdb',
+          ];
+          for (const sub of subpaths) {
+            const res = spawnSync(
+              process.execPath,
+              ['--input-type=module', '-e', `import * as m from ${JSON.stringify(sub)}; if (Object.keys(m).length === 0) process.exit(2);`],
+              { cwd: tmpDir, encoding: 'utf8' },
+            );
+            assert.equal(res.status, 0, `ESM import failed for ${sub}: ${res.stderr}`);
+            assert.equal(Buffer.byteLength(res.stderr, 'utf8'), 0, `Non-zero stderr on importing ${sub}: ${res.stderr}`);
+          }
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'consumer-types.ts'),
+            [
+              "import { compileSigmaRule, SqliteSigmaEngine, InMemoryOpenSearchDslEngine, type OcsfEventRecord } from '@j-tech-sa/sigma';",
+              "import { compileSigmaRuleWithPlugin } from '@j-tech-sa/sigma/core';",
+              "import { compileSigma, SIGMA_ERROR_CODES, type UnifiedCompiledSigmaRule } from '@j-tech-sa/sigma/compiler';",
+              "import { splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin, createSqlDialectHooks } from '@j-tech-sa/sigma/dialects';",
+              "import { DuckDbSigmaEngine } from '@j-tech-sa/sigma/duckdb';",
+              'export type ConsumerCheck = [',
+              '  OcsfEventRecord,',
+              '  UnifiedCompiledSigmaRule,',
+              '  typeof compileSigmaRule,',
+              '  typeof SqliteSigmaEngine,',
+              '  typeof InMemoryOpenSearchDslEngine,',
+              '  typeof compileSigmaRuleWithPlugin,',
+              '  typeof compileSigma,',
+              '  typeof SIGMA_ERROR_CODES,',
+              '  typeof splunkSplDialectPlugin,',
+              '  typeof kqlDialectPlugin,',
+              '  typeof qradarAqlDialectPlugin,',
+              '  typeof createSqlDialectHooks,',
+              '  typeof DuckDbSigmaEngine,',
+              '];',
+              '',
+            ].join('\n'),
+            'utf8',
+          );
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'tsconfig.nodenext.json'),
+            `${JSON.stringify(
+              {
+                compilerOptions: {
+                  target: 'ES2023',
+                  module: 'NodeNext',
+                  moduleResolution: 'NodeNext',
+                  strict: true,
+                  noEmit: true,
+                  skipLibCheck: false,
+                  types: [],
+                },
+                include: ['consumer-types.ts'],
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'tsconfig.bundler.json'),
+            `${JSON.stringify(
+              {
+                compilerOptions: {
+                  target: 'ES2023',
+                  module: 'ESNext',
+                  moduleResolution: 'Bundler',
+                  strict: true,
+                  noEmit: true,
+                  skipLibCheck: false,
+                  types: [],
+                },
+                include: ['consumer-types.ts'],
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+          EOF
+
+          "$REPO_ROOT/node_modules/.bin/tsc" -p "$TMP_DIR/tsconfig.nodenext.json" --strict --noEmit --skipLibCheck false
+          "$REPO_ROOT/node_modules/.bin/tsc" -p "$TMP_DIR/tsconfig.bundler.json" --strict --noEmit --skipLibCheck false
+
+      - name: Stage isolated prod-only tree for CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          REPO_ROOT="$PWD"
+          STORE_DIR="$(pnpm store path)"
+          STAGE_DIR="$RUNNER_TEMP/sbom-stage"
+          rm -rf "$STAGE_DIR" && mkdir -p "$STAGE_DIR"
+          tar -xzf ".tarballs/j-tech-sa-sigma-${VERSION}.tgz" --strip-components=1 -C "$STAGE_DIR"
+
+          REPO_ROOT="$REPO_ROOT" STAGE_DIR="$STAGE_DIR" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import YAML from 'yaml';
+
+          const repoRoot = process.env.REPO_ROOT;
+          const stageDir = process.env.STAGE_DIR;
+
+          const stagedPkgPath = path.join(stageDir, 'package.json');
+          const stagedPkg = JSON.parse(fs.readFileSync(stagedPkgPath, 'utf8'));
+          delete stagedPkg.devDependencies;
+          fs.writeFileSync(stagedPkgPath, `${JSON.stringify(stagedPkg, null, 2)}\n`, 'utf8');
+
+          const lock = YAML.parse(fs.readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
+          const rootImp = lock?.importers?.['.'] ?? {};
+          const overrides = {};
+          for (const section of ['dependencies', 'optionalDependencies']) {
+            for (const [pkg, info] of Object.entries(rootImp[section] ?? {})) {
+              if (info && typeof info.version === 'string') {
+                overrides[pkg] = info.version;
+              }
+            }
+          }
+          assert.ok(overrides.yaml && overrides.zod, 'Missing locked prod overrides in pnpm-lock.yaml');
+
+          const workspaceYaml = [
+            'packages:',
+            '  - "."',
+            'nodeLinker: isolated',
+            'blockExoticSubdeps: true',
+            'minimumReleaseAge: 0',
+            'overrides:',
+            ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
+            '',
+          ].join('\n');
+          fs.writeFileSync(path.join(stageDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
+          fs.writeFileSync(path.join(stageDir, '.npmrc'), 'ignore-scripts=true\n', 'utf8');
+          EOF
+
+          pnpm --dir "$STAGE_DIR" install --prod --offline --ignore-scripts --store-dir "$STORE_DIR"
+          rm -f "$STAGE_DIR/pnpm-workspace.yaml" "$STAGE_DIR/.npmrc"
+
+          STAGE_DIR="$STAGE_DIR" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const nm = path.join(process.env.STAGE_DIR, 'node_modules');
+          assert.equal(fs.existsSync(path.join(nm, 'typescript')), false, 'Unexpected typescript in SBOM stage');
+          assert.equal(fs.existsSync(path.join(nm, '@types', 'node')), false, 'Unexpected @types/node in SBOM stage');
+          assert.equal(fs.existsSync(path.join(nm, 'undici-types')), false, 'Unexpected undici-types in SBOM stage');
+
+          const pnpmDir = path.join(nm, '.pnpm');
+          if (fs.existsSync(pnpmDir)) {
+            for (const entry of fs.readdirSync(pnpmDir)) {
+              assert.ok(!entry.startsWith('typescript@'), `Unexpected typescript in .pnpm: ${entry}`);
+              assert.ok(!entry.startsWith('@types+node@'), `Unexpected @types/node in .pnpm: ${entry}`);
+              assert.ok(!entry.startsWith('undici-types@'), `Unexpected undici-types in .pnpm: ${entry}`);
+            }
+          }
+          EOF
+
+      - name: Generate CycloneDX SBOM for release package
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: ${{ runner.temp }}/sbom-stage
+          format: cyclonedx-json
+          output-file: .tarballs/j-tech-sa-sigma-${{ env.VERSION }}.cdx.json
+          upload-release-assets: false
+
+      - name: Verify generated CycloneDX SBOM JSON (zero devDependencies)
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+
+          const version = process.env.VERSION;
+          assert.ok(version, 'Missing VERSION environment variable');
+          const sbomPath = `.tarballs/j-tech-sa-sigma-${version}.cdx.json`;
+          const sbom = JSON.parse(fs.readFileSync(sbomPath, 'utf8'));
+          assert.equal(sbom.bomFormat, 'CycloneDX');
+          assert.ok(Array.isArray(sbom.components) && sbom.components.length >= 1, 'Expected CycloneDX components');
+
+          const rootPkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const forbiddenDevPkgs = new Set([
+            'typescript',
+            '@types/node',
+            'undici-types',
+            ...Object.keys(rootPkg.devDependencies ?? {}),
+          ]);
+
+          for (const comp of sbom.components) {
+            const name = typeof comp.name === 'string' ? comp.name : '';
+            const group = typeof comp.group === 'string' ? comp.group : '';
+            const fullName = group ? `${group}/${name}` : name;
+            const rawPurl = typeof comp.purl === 'string' ? comp.purl : '';
+            let decodedPurl = rawPurl;
+            try {
+              decodedPurl = decodeURIComponent(rawPurl);
+            } catch {
+              decodedPurl = rawPurl;
+            }
+            for (const devPkg of forbiddenDevPkgs) {
+              assert.notEqual(name, devPkg, `Forbidden devDependency "${devPkg}" leaked in SBOM component name`);
+              assert.notEqual(fullName, devPkg, `Forbidden devDependency "${devPkg}" leaked in SBOM component group/name`);
+              assert.equal(
+                decodedPurl.startsWith(`pkg:npm/${devPkg}@`),
+                false,
+                `Forbidden devDependency "${devPkg}" leaked in SBOM component purl: ${rawPurl}`,
+              );
+            }
+          }
+          EOF
+          rm -rf "$RUNNER_TEMP/sbom-stage"
+
+      - name: Clean up SBOM staging directory on failure
+        if: failure()
+        run: rm -rf "$RUNNER_TEMP/sbom-stage"
+
+      - name: Upload release tarball, SHA-256, manifest, and CycloneDX SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: j-sigma-release-artifacts
+          path: .tarballs/*
+          if-no-files-found: error
+
+  publish-npm:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_RELEASE_PUBLISH == 'true'
+    environment: npm-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node.js 22 with npm registry auth
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Download verified release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: j-sigma-release-artifacts
+          path: .tarballs
+
+      - name: Verify SHA-256, manifest, and publish tarball with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          test "$VERSION" = "$TAG_VER"
+          test "$VERSION" = "$EXPECTED_VERSION"
+          TGZ="j-tech-sa-sigma-${VERSION}.tgz"
+          (cd .tarballs && sha256sum -c "${TGZ}.sha256")
+          VERSION="$VERSION" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const version = process.env.VERSION;
+          const expectedFilename = `j-tech-sa-sigma-${version}.tgz`;
+          const manifest = JSON.parse(fs.readFileSync('.tarballs/manifest.json', 'utf8'));
+          assert.equal(manifest.schemaVersion, 2);
+          assert.equal(manifest.package, '@j-tech-sa/sigma');
+          assert.equal(manifest.version, version);
+          assert.equal(manifest.license, 'Apache-2.0');
+          assert.equal(
+            manifest.licenseSha256,
+            'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
+          );
+          assert.equal(manifest.filename, expectedFilename);
+          assert.equal(manifest.cliMode, '0755');
+          assert.equal(manifest.smokes?.fullOffline5SubpathsDualTscAndCli, 'PASSED');
+          assert.equal(manifest.smokes?.omitOptional5SubpathsDualTscAndFailClosedDuckDb, 'PASSED');
+
+          const tgzPath = path.join('.tarballs', expectedFilename);
+          const buf = fs.readFileSync(tgzPath);
+          assert.equal(buf.byteLength, manifest.sizeBytes, `Byte length mismatch for ${tgzPath}`);
+          assert.equal(
+            crypto.createHash('sha256').update(buf).digest('hex'),
+            manifest.sha256,
+            `SHA-256 mismatch for ${tgzPath}`,
+          );
+          EOF
+          npm publish ".tarballs/${TGZ}" --access public --provenance
+
+  publish-github-release:
+    needs: [verify, publish-npm]
+    if: always() && !cancelled() && needs.verify.result == 'success' && (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped') && startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_RELEASE_PUBLISH == 'true'
+    environment: github-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download verified release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: j-sigma-release-artifacts
+          path: .tarballs
+
+      - name: Verify tarball SHA-256, manifest, and CycloneDX SBOM
+        env:
+          EXPECTED_VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          test "$VERSION" = "$EXPECTED_VERSION"
+          TGZ="j-tech-sa-sigma-${VERSION}.tgz"
+          (cd .tarballs && sha256sum -c "${TGZ}.sha256")
+          test -f ".tarballs/manifest.json"
+          test -f ".tarballs/j-tech-sa-sigma-${VERSION}.cdx.json"
+          VERSION="$VERSION" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const version = process.env.VERSION;
+          const expectedFilename = `j-tech-sa-sigma-${version}.tgz`;
+          const manifest = JSON.parse(fs.readFileSync('.tarballs/manifest.json', 'utf8'));
+          assert.equal(manifest.schemaVersion, 2);
+          assert.equal(manifest.package, '@j-tech-sa/sigma');
+          assert.equal(manifest.version, version);
+          assert.equal(manifest.license, 'Apache-2.0');
+          assert.equal(
+            manifest.licenseSha256,
+            'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
+          );
+          assert.equal(manifest.filename, expectedFilename);
+          assert.equal(manifest.cliMode, '0755');
+          assert.equal(manifest.smokes?.fullOffline5SubpathsDualTscAndCli, 'PASSED');
+          assert.equal(manifest.smokes?.omitOptional5SubpathsDualTscAndFailClosedDuckDb, 'PASSED');
+
+          const tgzPath = path.join('.tarballs', expectedFilename);
+          const buf = fs.readFileSync(tgzPath);
+          assert.equal(buf.byteLength, manifest.sizeBytes, `Byte length mismatch for ${tgzPath}`);
+          assert.equal(
+            crypto.createHash('sha256').update(buf).digest('hex'),
+            manifest.sha256,
+            `SHA-256 mismatch for ${tgzPath}`,
+          );
+
+          const sbom = JSON.parse(fs.readFileSync(`.tarballs/j-tech-sa-sigma-${version}.cdx.json`, 'utf8'));
+          assert.equal(sbom.bomFormat, 'CycloneDX');
+          assert.ok(Array.isArray(sbom.components) && sbom.components.length >= 1, 'Expected CycloneDX components');
+          EOF
+
+      - name: Attest SLSA build provenance for release tarball
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: '.tarballs/j-tech-sa-sigma-${{ needs.verify.outputs.version }}.tgz'
+
+      - name: Create and upload GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="${GITHUB_REF_NAME}"
+          VERSION="${RELEASE_TAG#v}"
+          gh release view "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+            gh release create "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --title "${RELEASE_TAG}" --generate-notes
+          gh release upload "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" \
+            ".tarballs/j-tech-sa-sigma-${VERSION}.tgz" \
+            ".tarballs/j-tech-sa-sigma-${VERSION}.tgz.sha256" \
+            ".tarballs/manifest.json" \
+            ".tarballs/j-tech-sa-sigma-${VERSION}.cdx.json" \
+            --clobber

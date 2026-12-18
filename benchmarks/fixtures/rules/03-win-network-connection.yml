@@ -1,0 +1,21 @@
+title: Synthetic Non-Standard Egress Network Connection
+id: synthetic-bench-win-net-0003
+status: stable
+description: Detects synthetic outbound connections from a binary host process to an RFC 5737 test subnet on port 8443.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  sel_net:
+    Image|endswith: '\rundll32.exe'
+    DestinationIp|cidr: '198.51.100.0/24'
+    DestinationPort: 8443
+  condition: sel_net
+falsepositives:
+  - Synthetic connectivity lab tests
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001

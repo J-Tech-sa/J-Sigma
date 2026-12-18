@@ -1,0 +1,357 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.9.0
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies (frozen, ignore-scripts)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Verify license, boundary, and repository gates
+        run: pnpm verify:gates
+
+      - name: Typecheck source and test suites
+        run: pnpm typecheck
+
+      - name: Build package artifacts
+        run: pnpm build
+
+      - name: Verify modularity, file sizes, DAG, and .d.ts hygiene
+        run: pnpm lint:file-sizes
+
+      - name: Run unit and offline WAN-egress test suite
+        run: pnpm test
+
+      - name: Verify Apache-2.0 open-core boundary
+        run: pnpm lint:boundary
+
+      - name: Verify offline CLI, benchmarks, and examples
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs';
+
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const cliBin = 'dist/src/core/cli-bin.js';
+
+          for (const flag of ['-v', '-V', '--version']) {
+            const res = spawnSync(process.execPath, [cliBin, flag], { encoding: 'utf8' });
+            assert.equal(res.status, 0, `${flag} failed: ${res.stderr}`);
+            assert.equal(Buffer.byteLength(res.stderr, 'utf8'), 0, `${flag} emitted non-zero stderr: ${res.stderr}`);
+            assert.equal(res.stdout, `${pkg.version}\n`, `${flag} unexpected stdout: ${res.stdout}`);
+          }
+
+          const helpRes = spawnSync(process.execPath, [cliBin, '--help'], { encoding: 'utf8' });
+          assert.equal(helpRes.status, 0, `--help failed: ${helpRes.stderr}`);
+          assert.equal(Buffer.byteLength(helpRes.stderr, 'utf8'), 0, `--help emitted non-zero stderr: ${helpRes.stderr}`);
+          assert.ok(helpRes.stdout.includes('j-sigma'), 'Missing j-sigma banner in --help');
+          for (const cmd of ['demo', 'dialects', 'validate', 'compile', 'explain', 'eval', 'parity-check']) {
+            assert.ok(helpRes.stdout.includes(cmd), `Missing command ${cmd} in --help`);
+          }
+          assert.ok(
+            helpRes.stdout.includes('Dialects: sqlite, duckdb, opensearch_dsl, splunk_spl, sentinel_kql, qradar_aql'),
+            'Missing dialect list in --help',
+          );
+
+          const demoRes = spawnSync(process.execPath, [cliBin, 'demo', '--json'], { encoding: 'utf8' });
+          assert.equal(demoRes.status, 0, `demo --json failed: ${demoRes.stderr}`);
+          assert.equal(demoRes.stderr.includes('ERR_'), false, `demo --json emitted ERR_ in stderr: ${demoRes.stderr}`);
+          const d = JSON.parse(demoRes.stdout);
+          assert.equal(d.ok, true);
+          assert.equal(d.offline, true);
+          assert.equal(d.wanEgressBytes, 0);
+          assert.equal(d.ruleId, 'j-sigma-demo-001');
+          assert.equal(d.eventCount, 3);
+          assert.deepEqual(d.matchedEventUids, ['demo-ev-001']);
+          assert.deepEqual(Object.keys(d.dialects), [
+            'sqlite',
+            'duckdb',
+            'opensearch_dsl',
+            'splunk_spl',
+            'sentinel_kql',
+            'qradar_aql',
+          ]);
+          for (const dialect of Object.values(d.dialects)) {
+            assert.equal(dialect.valid, true);
+          }
+          assert.equal(d.evaluations.sqlite.status, 'evaluated');
+          assert.equal(d.evaluations.sqlite.matchedCount, 1);
+          assert.deepEqual(d.evaluations.sqlite.matchedEventUids, ['demo-ev-001']);
+          assert.equal(d.evaluations.duckdb.status, 'evaluated');
+          assert.equal(d.evaluations.duckdb.matchedCount, 1);
+          assert.deepEqual(d.evaluations.duckdb.matchedEventUids, ['demo-ev-001']);
+          assert.equal(d.evaluations.opensearch_dsl.status, 'evaluated');
+          assert.equal(d.evaluations.opensearch_dsl.matchedCount, 1);
+          assert.deepEqual(d.evaluations.opensearch_dsl.matchedEventUids, ['demo-ev-001']);
+          EOF
+          pnpm bench:verify
+          pnpm examples:verify
+
+      - name: Strict-typecheck README and docs TypeScript snippets against built dist
+        run: |
+          set -euo pipefail
+          REPO_ROOT="$PWD"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          REPO_ROOT="$REPO_ROOT" TMP_DIR="$TMP_DIR" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const repoRoot = process.env.REPO_ROOT;
+          const tmpDir = process.env.TMP_DIR;
+          const mdFiles = [
+            'README.md',
+            'README.ar.md',
+            ...fs
+              .readdirSync(path.join(repoRoot, 'docs'))
+              .filter((f) => f.endsWith('.md'))
+              .sort()
+              .map((f) => path.join('docs', f)),
+          ];
+          const tsFiles = [];
+          for (const rel of mdFiles) {
+            const raw = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+            const matches = [...raw.matchAll(/```(?:typescript|ts)[ \t]*\r?\n([\s\S]*?)```/g)];
+            matches.forEach((m, idx) => {
+              const outName = `snippet-${rel.replace(/[^a-z0-9]/gi, '_')}-${idx}.ts`;
+              fs.writeFileSync(path.join(tmpDir, outName), `${m[1]}\n`, 'utf8');
+              tsFiles.push(outName);
+            });
+          }
+          assert.ok(tsFiles.length >= 1, 'Expected at least 1 TypeScript snippet in README/docs');
+          const tsconfig = {
+            compilerOptions: {
+              noEmit: true,
+              strict: true,
+              noUncheckedIndexedAccess: true,
+              skipLibCheck: false,
+              target: 'ES2023',
+              module: 'NodeNext',
+              moduleResolution: 'NodeNext',
+              types: ['node'],
+              typeRoots: [path.join(repoRoot, 'node_modules/@types')],
+              paths: {
+                '@j-tech-sa/sigma': [path.join(repoRoot, 'dist/src/index.d.ts')],
+                '@j-tech-sa/sigma/core': [path.join(repoRoot, 'dist/src/core/index.d.ts')],
+                '@j-tech-sa/sigma/compiler': [path.join(repoRoot, 'dist/src/core/compiler-entry.d.ts')],
+                '@j-tech-sa/sigma/dialects': [path.join(repoRoot, 'dist/src/core/plugins/index.d.ts')],
+                '@j-tech-sa/sigma/duckdb': [path.join(repoRoot, 'dist/src/core/duckdb-engine.d.ts')],
+              },
+            },
+            include: tsFiles,
+          };
+          fs.writeFileSync(path.join(tmpDir, 'tsconfig.snippets.json'), `${JSON.stringify(tsconfig, null, 2)}\n`, 'utf8');
+          EOF
+          "$REPO_ROOT/node_modules/.bin/tsc" -p "$TMP_DIR/tsconfig.snippets.json"
+
+      - name: Pack release tarball and run post-pack verification gates
+        run: |
+          set -euo pipefail
+          pnpm pack:release
+          pnpm verify:gates
+
+      - name: Verify clean-room 5-subpath NodeNext and Bundler .tgz consumer (no @types/node)
+        run: |
+          set -euo pipefail
+          REPO_ROOT="$PWD"
+          STORE_DIR="$(pnpm store path)"
+          VERSION="$(node -p "require('./package.json').version")"
+          TGZ_ABS="$REPO_ROOT/.tarballs/j-tech-sa-sigma-${VERSION}.tgz"
+          test -f "$TGZ_ABS"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          REPO_ROOT="$REPO_ROOT" TMP_DIR="$TMP_DIR" TGZ_ABS="$TGZ_ABS" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import YAML from 'yaml';
+
+          const repoRoot = process.env.REPO_ROOT;
+          const tmpDir = process.env.TMP_DIR;
+          const tgzAbs = process.env.TGZ_ABS;
+
+          const lock = YAML.parse(fs.readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
+          const rootImp = lock?.importers?.['.'] ?? {};
+          const overrides = { '@j-tech-sa/sigma': `file:${tgzAbs}` };
+          for (const section of ['dependencies', 'optionalDependencies']) {
+            for (const [pkg, info] of Object.entries(rootImp[section] ?? {})) {
+              if (info && typeof info.version === 'string') {
+                overrides[pkg] = info.version;
+              }
+            }
+          }
+          assert.ok(overrides.yaml && overrides.zod, 'Missing locked runtime overrides in pnpm-lock.yaml');
+
+          const workspaceYaml = [
+            'packages:',
+            '  - "."',
+            'nodeLinker: isolated',
+            'blockExoticSubdeps: true',
+            'minimumReleaseAge: 0',
+            'overrides:',
+            ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
+            '',
+          ].join('\n');
+          fs.writeFileSync(path.join(tmpDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
+          fs.writeFileSync(path.join(tmpDir, '.npmrc'), 'ignore-scripts=true\n', 'utf8');
+          fs.writeFileSync(
+            path.join(tmpDir, 'package.json'),
+            `${JSON.stringify(
+              {
+                name: 'j-sigma-ci-consumer',
+                version: '0.0.0',
+                private: true,
+                type: 'module',
+                dependencies: {
+                  '@j-tech-sa/sigma': `file:${tgzAbs}`,
+                },
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+          EOF
+
+          pnpm --dir "$TMP_DIR" install --offline --ignore-scripts --store-dir "$STORE_DIR"
+          test ! -d "$TMP_DIR/node_modules/@types/node"
+
+          TMP_DIR="$TMP_DIR" node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { spawnSync } from 'node:child_process';
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const tmpDir = process.env.TMP_DIR;
+          const subpaths = [
+            '@j-tech-sa/sigma',
+            '@j-tech-sa/sigma/core',
+            '@j-tech-sa/sigma/compiler',
+            '@j-tech-sa/sigma/dialects',
+            '@j-tech-sa/sigma/duckdb',
+          ];
+          for (const sub of subpaths) {
+            const res = spawnSync(
+              process.execPath,
+              ['--input-type=module', '-e', `import * as m from ${JSON.stringify(sub)}; if (Object.keys(m).length === 0) process.exit(2);`],
+              { cwd: tmpDir, encoding: 'utf8' },
+            );
+            assert.equal(res.status, 0, `ESM import failed for ${sub}: ${res.stderr}`);
+            assert.equal(Buffer.byteLength(res.stderr, 'utf8'), 0, `Non-zero stderr on importing ${sub}: ${res.stderr}`);
+          }
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'consumer-types.ts'),
+            [
+              "import { compileSigmaRule, SqliteSigmaEngine, InMemoryOpenSearchDslEngine, type OcsfEventRecord } from '@j-tech-sa/sigma';",
+              "import { compileSigmaRuleWithPlugin } from '@j-tech-sa/sigma/core';",
+              "import { compileSigma, SIGMA_ERROR_CODES, type UnifiedCompiledSigmaRule } from '@j-tech-sa/sigma/compiler';",
+              "import { splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin, createSqlDialectHooks } from '@j-tech-sa/sigma/dialects';",
+              "import { DuckDbSigmaEngine } from '@j-tech-sa/sigma/duckdb';",
+              'export type ConsumerCheck = [',
+              '  OcsfEventRecord,',
+              '  UnifiedCompiledSigmaRule,',
+              '  typeof compileSigmaRule,',
+              '  typeof SqliteSigmaEngine,',
+              '  typeof InMemoryOpenSearchDslEngine,',
+              '  typeof compileSigmaRuleWithPlugin,',
+              '  typeof compileSigma,',
+              '  typeof SIGMA_ERROR_CODES,',
+              '  typeof splunkSplDialectPlugin,',
+              '  typeof kqlDialectPlugin,',
+              '  typeof qradarAqlDialectPlugin,',
+              '  typeof createSqlDialectHooks,',
+              '  typeof DuckDbSigmaEngine,',
+              '];',
+              '',
+            ].join('\n'),
+            'utf8',
+          );
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'tsconfig.nodenext.json'),
+            `${JSON.stringify(
+              {
+                compilerOptions: {
+                  target: 'ES2023',
+                  module: 'NodeNext',
+                  moduleResolution: 'NodeNext',
+                  strict: true,
+                  noEmit: true,
+                  skipLibCheck: false,
+                  types: [],
+                },
+                include: ['consumer-types.ts'],
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+
+          fs.writeFileSync(
+            path.join(tmpDir, 'tsconfig.bundler.json'),
+            `${JSON.stringify(
+              {
+                compilerOptions: {
+                  target: 'ES2023',
+                  module: 'ESNext',
+                  moduleResolution: 'Bundler',
+                  strict: true,
+                  noEmit: true,
+                  skipLibCheck: false,
+                  types: [],
+                },
+                include: ['consumer-types.ts'],
+              },
+              null,
+              2,
+            )}\n`,
+            'utf8',
+          );
+          EOF
+
+          "$REPO_ROOT/node_modules/.bin/tsc" -p "$TMP_DIR/tsconfig.nodenext.json" --strict --noEmit --skipLibCheck false
+          "$REPO_ROOT/node_modules/.bin/tsc" -p "$TMP_DIR/tsconfig.bundler.json" --strict --noEmit --skipLibCheck false

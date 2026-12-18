@@ -1,0 +1,20 @@
+title: Synthetic Hex Subdomain DNS Query
+id: synthetic-bench-dns-exfil-0006
+status: stable
+description: Detects synthetic DNS queries with long hexadecimal subdomain prefixes to an isolated example domain.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  sel_dns:
+    QueryName|endswith: '.exfil.synth.example'
+    QueryName|re: '^[0-9a-f]{16,}\.exfil\.synth\.example$'
+  condition: sel_dns
+falsepositives:
+  - Synthetic DNS stress generators
+level: medium
+tags:
+  - attack.exfiltration
+  - attack.t1048.003

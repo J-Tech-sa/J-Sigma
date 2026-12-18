@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a bug in Sigma YAML parsing, OCSF field mapping, dialect compilation, or SQLite/DuckDB/OpenSearch evaluation
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in **J-Sigma** (`@j-tech-sa/sigma`).
+
+        > **Security Vulnerabilities:** Do **NOT** open a public issue for suspected security vulnerabilities (ReDoS, SQL/DSL/SPL/KQL/AQL injection, prototype pollution, symlink escapes, or WAN egress). Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/J-Tech-sa/J-Sigma/security/advisories/new) or follow [`SECURITY.md`](https://github.com/J-Tech-sa/J-Sigma/blob/main/SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: Package Version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: node_version
+    attributes:
+      label: Node.js Version (>= 22.18.0)
+      placeholder: "v22.18.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: Target Dialect or Engine
+      options:
+        - sqlite
+        - duckdb
+        - opensearch_dsl
+        - splunk_spl
+        - sentinel_kql
+        - qradar_aql
+        - Custom Dialect Plugin
+        - CLI (j-sigma)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: schema_profile
+    attributes:
+      label: OCSF Schema Profile
+      options:
+        - ocsf-extended-v1 (default)
+        - ocsf-legacy-29
+        - Custom SigmaSchemaProfile
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected compilation error, query mismatch, or evaluator behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Synthetic Sigma YAML & Event Sample
+      description: Provide a 100% synthetic, anonymized Sigma rule and minimal OCSF event JSON (zero real hostnames, user PII, or secrets).
+      render: yaml
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: pdpl_synthetic_confirm
+    attributes:
+      label: Privacy & Synthetic Data Confirmation (Saudi PDPL Article 29)
+      options:
+        - label: I confirm all attached Sigma rules, logs, hostnames, and OCSF event payloads are 100% synthetic and anonymized with zero real hostnames, user PII, credentials, or secrets (Saudi PDPL Article 29).
+          required: true

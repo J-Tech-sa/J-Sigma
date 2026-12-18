@@ -1,0 +1,108 @@
+{
+  "name": "@j-tech-sa/sigma",
+  "version": "1.0.0",
+  "description": "J-Sigma — Sovereign Apache-2.0 Sigma-to-OCSF Compiler, 6-Dialect Query Translator & Local SQLite/DuckDB/OpenSearch Evaluator",
+  "author": "J-Tech (Saudi Arabia)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/J-Tech-sa/J-Sigma.git"
+  },
+  "homepage": "https://github.com/J-Tech-sa/J-Sigma#readme",
+  "bugs": {
+    "url": "https://github.com/J-Tech-sa/J-Sigma/issues"
+  },
+  "keywords": [
+    "sigma",
+    "ocsf",
+    "siem",
+    "security",
+    "detection-engineering",
+    "splunk",
+    "kql",
+    "sentinel",
+    "aql",
+    "qradar",
+    "opensearch",
+    "duckdb",
+    "sqlite",
+    "typescript",
+    "j-sigma",
+    "j-tech"
+  ],
+  "bin": {
+    "j-sigma": "./dist/src/core/cli-bin.js"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./core": {
+      "types": "./dist/src/core/index.d.ts",
+      "import": "./dist/src/core/index.js",
+      "default": "./dist/src/core/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/src/core/compiler-entry.d.ts",
+      "import": "./dist/src/core/compiler-entry.js",
+      "default": "./dist/src/core/compiler-entry.js"
+    },
+    "./dialects": {
+      "types": "./dist/src/core/plugins/index.d.ts",
+      "import": "./dist/src/core/plugins/index.js",
+      "default": "./dist/src/core/plugins/index.js"
+    },
+    "./duckdb": {
+      "types": "./dist/src/core/duckdb-engine.d.ts",
+      "import": "./dist/src/core/duckdb-engine.js",
+      "default": "./dist/src/core/duckdb-engine.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "^4.0.0"
+  },
+  "optionalDependencies": {
+    "@duckdb/node-api": "2.0.1-r.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/src/core/cli-bin.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "pnpm run build && rm -rf .test-dist && tsc -p tsconfig.test.json && node --import ./scripts/wan-egress-guard.mjs --test --test-concurrency=1 '.test-dist/test/*.test.js'",
+    "lint:boundary": "node scripts/verify-gates.mjs --boundary-only",
+    "lint:file-sizes": "node scripts/lint-modularity.mjs",
+    "verify:gates": "node scripts/verify-gates.mjs",
+    "bench:smoke": "node benchmarks/run-benchmarks.mjs --smoke",
+    "bench:run": "node benchmarks/run-benchmarks.mjs --suite all --pin both --write-results",
+    "bench:byo:fetch-sigmahq": "node benchmarks/byo/fetch-sigmahq.mjs",
+    "bench:seal": "node benchmarks/run-benchmarks.mjs --seal-only",
+    "bench:verify": "node benchmarks/verify-benchmarks.mjs",
+    "examples:verify": "tsc -p examples/tsconfig.json --noEmit && node --experimental-strip-types examples/ts-sdk-quickstart.ts && node --experimental-strip-types examples/custom-dialect-plugin.ts && node --experimental-strip-types examples/non-windows-and-error-handling.ts",
+    "pack:release": "node scripts/pack-release.mjs",
+    "prepublishOnly": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Publish via pnpm only.');process.exit(1)}\" && pnpm verify:gates && pnpm typecheck && pnpm build && pnpm test && pnpm lint:boundary",
+    "clean": "rm -rf dist .test-dist .tarballs"
+  }
+}

@@ -1,0 +1,21 @@
+title: Synthetic Linux Auditd Temporary Transfer Execve
+id: synthetic-bench-lin-auditd-0004
+status: stable
+description: Detects synthetic Linux auditd execve events launching curl with a temporary staged path argument.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: linux
+  service: auditd
+detection:
+  sel_exec:
+    SYSCALL: 'execve'
+    a0|endswith: '/curl'
+    a1|contains: '/tmp/synth-'
+  condition: sel_exec
+falsepositives:
+  - Synthetic staging verification probes
+level: medium
+tags:
+  - attack.execution
+  - attack.t1105

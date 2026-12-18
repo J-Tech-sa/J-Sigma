@@ -1,0 +1,28 @@
+title: Synthetic Encoded Script Process Launch
+id: synthetic-bench-win-proc-0001
+status: stable
+description: Detects synthetic encoded command-line launches while excluding authorized health-check tasks.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sel_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  sel_cmd:
+    CommandLine|contains|all:
+      - '-NoProfile'
+      - '-EncodedCommand'
+  filter_benign:
+    User: 'svc_baseline_health'
+    CommandLine|contains: 'HealthCheckStub'
+  condition: sel_img and sel_cmd and not filter_benign
+falsepositives:
+  - Authorized synthetic baseline administrative scripts
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

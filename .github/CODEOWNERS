@@ -1,0 +1,8 @@
+* @AbdullahJevent
+/SECURITY.md @AbdullahJevent
+/.github/ @AbdullahJevent
+/scripts/verify-gates.mjs @AbdullahJevent
+/scripts/pack-release.mjs @AbdullahJevent
+/scripts/lint-modularity.mjs @AbdullahJevent
+/scripts/wan-egress-guard.mjs @AbdullahJevent
+/src/core/ @AbdullahJevent

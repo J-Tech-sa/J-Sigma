@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.test-dist/
+.tarballs/
+*.tsbuildinfo
+
+# Local runtime, databases & sockets
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.duckdb*
+*.sock
+*.pid
+*.log
+*.tmp
+
+# Environment & secrets (Fail-closed: never commit secrets)
+.env*
+!.env.example
+*.pem
+*.key
+master.secret
+
+# Coverage & temp artifacts
+coverage/
+.nyc_output/
+.tmp/
+tmp/
+
+# Benchmark BYO cache
+.bench-cache/
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

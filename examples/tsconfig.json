@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "skipLibCheck": false,
+    "paths": {
+      "@j-tech-sa/sigma": ["../dist/src/index.d.ts"],
+      "@j-tech-sa/sigma/core": ["../dist/src/core/index.d.ts"],
+      "@j-tech-sa/sigma/compiler": ["../dist/src/core/compiler-entry.d.ts"],
+      "@j-tech-sa/sigma/dialects": ["../dist/src/core/plugins/index.d.ts"],
+      "@j-tech-sa/sigma/duckdb": ["../dist/src/core/duckdb-engine.d.ts"]
+    }
+  },
+  "include": ["./*.ts"]
+}

@@ -1,0 +1,15 @@
+name: "J-Sigma CodeQL Config"
+
+paths:
+  - src
+  - scripts
+
+paths-ignore:
+  - node_modules
+  - dist
+  - .test-dist
+  - .tarballs
+  - brand
+
+queries:
+  - uses: security-extended

@@ -1,0 +1,75 @@
+J-Sigma (@j-tech-sa/sigma)
+Copyright 2026 J-Tech (Saudi Arabia)
+
+This product includes software developed by J-Tech (Saudi Arabia)
+(https://github.com/J-Tech-sa/J-Sigma and https://starify.thej.sa/),
+licensed under the Apache License, Version 2.0 (see the LICENSE file or
+https://www.apache.org/licenses/LICENSE-2.0).
+
+-------------------------------------------------------------------------------
+Brand & Trademark Notice (Apache License, Version 2.0, Section 6)
+-------------------------------------------------------------------------------
+
+The marks and names "J-Tech", "J-Sigma", "J-TaaC", "J-Decision", "J-Agent",
+"J-Star", and "J-Cyber" are trademarks and brand identifiers of J-Tech
+(Saudi Arabia) and must always be written in English Latin letters across all
+code, package metadata, documentation, user interfaces, receipts, and logs.
+The Apache License, Version 2.0 does not grant permission to use these trade
+names, trademarks, service marks, or product names except as required for
+reasonable and customary use in describing the origin of the Work and
+reproducing the content of this NOTICE file.
+
+-------------------------------------------------------------------------------
+Third-Party Runtime & Optional Dependencies Notice
+-------------------------------------------------------------------------------
+
+@j-tech-sa/sigma ships pure TypeScript/ESM code compiled for Node.js >= 22.18.0
+and relies only on permissive third-party dependencies:
+
+1. Required Runtime Dependencies
+   - yaml (2.9.1) — License: ISC
+     Copyright Eemeli Aro <eemeli@gmail.com>
+     Used for safe YAML AST parsing and alias-bounded decoding of Sigma rules.
+   - zod (^4.0.0; locked 4.6.7) — License: MIT
+     Copyright (c) 2025 Colin McDonnell
+     Used for strict JIT-less schema validation of Sigma detection ASTs.
+
+2. Optional Dependency & Platform Bindings
+   - @duckdb/node-api (2.0.1-r.1) — License: MIT
+     Copyright 2018-2025 Stichting DuckDB Foundation
+     Optional local analytical SQL engine backend (@j-tech-sa/sigma/duckdb).
+   - Transitive native binding loader & platform packages (all 2.0.1-r.1, MIT):
+     - @duckdb/node-bindings (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-darwin-arm64 (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-darwin-x64 (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-linux-arm64 (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-linux-arm64-musl (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-linux-x64 (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-linux-x64-musl (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-win32-arm64 (2.0.1-r.1) — License: MIT
+     - @duckdb/node-bindings-win32-x64 (2.0.1-r.1) — License: MIT
+   - Transitive libc detection helper:
+     - detect-libc (2.1.2) — License: Apache-2.0
+       Copyright Lovell Fuller
+   - @j-tech-sa/sigma gracefully disables DuckDB execution with
+     ERR_SIGMA_DUCKDB_UNAVAILABLE when installed without optional dependencies
+     (pnpm install --no-optional --ignore-scripts or
+     npm install --omit=optional --ignore-scripts).
+
+3. Node.js Built-In Modules
+   - Uses Node.js built-in modules only:
+     - node:sqlite (lazy-loaded on demand via process.getBuiltinModule('node:sqlite')
+       in src/core/sqlite-builtin.ts for SqliteSigmaEngine and DuckDB SQLite import,
+       emitting zero ExperimentalWarning: SQLite on package import)
+     - node:fs
+     - node:os
+     - node:path
+     - node:readline
+     - node:string_decoder
+     - node:url
+
+4. Bring-Your-Own Rule Packs & Comparators (Not Bundled)
+   - J-Sigma does NOT bundle SigmaHQ rules (DRL-1.1), MITRE ATT&CK STIX data,
+     or pySigma (LGPL-2.1). When compiling user-supplied Detection Rule License
+     (DRL-1.1) or MIT-licensed rule packs at runtime, preserve upstream rule
+     IDs, author metadata, and license attribution per your pack terms.

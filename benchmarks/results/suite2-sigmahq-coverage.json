@@ -1,0 +1,1103 @@
+{
+  "schemaVersion": "2.0.0",
+  "packageName": "@j-tech-sa/sigma",
+  "packageVersion": "1.0.0",
+  "gitCommitSha": "2400ad8c5ba58cb793529becd894dcdf2677bd6d",
+  "nodeVersion": "v22.22.3",
+  "duckdbVersion": "2.0.1-r.1",
+  "duckdbMemoryLimit": "256MB",
+  "platform": "linux",
+  "arch": "x64",
+  "kernelRelease": "7.2.15-76070215-generic",
+  "cpuModel": "Intel(R) Core(TM) Ultra 9 285HX",
+  "cpuCoresVisible": 24,
+  "availableParallelism": 8,
+  "cpuGovernor": "powersave",
+  "procCpusAllowedList": "0-7",
+  "envPre": {
+    "capturedAtIso": "2026-12-17T23:57:00.840Z",
+    "loadAvg1m": 2.26,
+    "loadAvg5m": 2.74,
+    "loadAvg15m": 3.07,
+    "cpuGovernor": "powersave",
+    "thermalZones": [
+      {
+        "zone": "thermal_zone0",
+        "type": "acpitz",
+        "tempC": 93
+      },
+      {
+        "zone": "thermal_zone1",
+        "type": "acpitz",
+        "tempC": 54
+      },
+      {
+        "zone": "thermal_zone10",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone11",
+        "type": "acpitz",
+        "tempC": 0
+      },
+      {
+        "zone": "thermal_zone12",
+        "type": "SEN1",
+        "tempC": 56
+      },
+      {
+        "zone": "thermal_zone13",
+        "type": "INT3400 Thermal",
+        "tempC": 20
+      },
+      {
+        "zone": "thermal_zone14",
+        "type": "SEN2",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone15",
+        "type": "SEN4",
+        "tempC": 54
+      },
+      {
+        "zone": "thermal_zone16",
+        "type": "SEN5",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone17",
+        "type": "TCPU",
+        "tempC": 73
+      },
+      {
+        "zone": "thermal_zone18",
+        "type": "TCPU_PCI",
+        "tempC": 73
+      },
+      {
+        "zone": "thermal_zone19",
+        "type": "SEN6",
+        "tempC": 43
+      },
+      {
+        "zone": "thermal_zone2",
+        "type": "acpitz",
+        "tempC": 56
+      },
+      {
+        "zone": "thermal_zone20",
+        "type": "x86_pkg_temp",
+        "tempC": 75
+      },
+      {
+        "zone": "thermal_zone21",
+        "type": "iwlwifi_1",
+        "tempC": 51
+      },
+      {
+        "zone": "thermal_zone3",
+        "type": "acpitz",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone4",
+        "type": "acpitz",
+        "tempC": 31
+      },
+      {
+        "zone": "thermal_zone5",
+        "type": "acpitz",
+        "tempC": 50
+      },
+      {
+        "zone": "thermal_zone6",
+        "type": "acpitz",
+        "tempC": 43
+      },
+      {
+        "zone": "thermal_zone7",
+        "type": "acpitz",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone8",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone9",
+        "type": "acpitz",
+        "tempC": 30
+      }
+    ]
+  },
+  "envPost": {
+    "capturedAtIso": "2026-12-17T23:58:16.247Z",
+    "loadAvg1m": 2.36,
+    "loadAvg5m": 2.66,
+    "loadAvg15m": 3.02,
+    "cpuGovernor": "powersave",
+    "thermalZones": [
+      {
+        "zone": "thermal_zone0",
+        "type": "acpitz",
+        "tempC": 92
+      },
+      {
+        "zone": "thermal_zone1",
+        "type": "acpitz",
+        "tempC": 55
+      },
+      {
+        "zone": "thermal_zone10",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone11",
+        "type": "acpitz",
+        "tempC": 0
+      },
+      {
+        "zone": "thermal_zone12",
+        "type": "SEN1",
+        "tempC": 57
+      },
+      {
+        "zone": "thermal_zone13",
+        "type": "INT3400 Thermal",
+        "tempC": 20
+      },
+      {
+        "zone": "thermal_zone14",
+        "type": "SEN2",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone15",
+        "type": "SEN4",
+        "tempC": 55
+      },
+      {
+        "zone": "thermal_zone16",
+        "type": "SEN5",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone17",
+        "type": "TCPU",
+        "tempC": 90
+      },
+      {
+        "zone": "thermal_zone18",
+        "type": "TCPU_PCI",
+        "tempC": 90
+      },
+      {
+        "zone": "thermal_zone19",
+        "type": "SEN6",
+        "tempC": 43
+      },
+      {
+        "zone": "thermal_zone2",
+        "type": "acpitz",
+        "tempC": 57
+      },
+      {
+        "zone": "thermal_zone20",
+        "type": "x86_pkg_temp",
+        "tempC": 91
+      },
+      {
+        "zone": "thermal_zone21",
+        "type": "iwlwifi_1",
+        "tempC": 50
+      },
+      {
+        "zone": "thermal_zone3",
+        "type": "acpitz",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone4",
+        "type": "acpitz",
+        "tempC": 31
+      },
+      {
+        "zone": "thermal_zone5",
+        "type": "acpitz",
+        "tempC": 50
+      },
+      {
+        "zone": "thermal_zone6",
+        "type": "acpitz",
+        "tempC": 43
+      },
+      {
+        "zone": "thermal_zone7",
+        "type": "acpitz",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone8",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone9",
+        "type": "acpitz",
+        "tempC": 30
+      }
+    ]
+  },
+  "totalMemMiB": 128231,
+  "cudaVisibleDevices": "",
+  "gpuUsedMiB": 0,
+  "hardwareProfile": {
+    "executionTarget": "cpu_only",
+    "hostLabel": "HP ZBook Fury G1i 16 (Intel Core Ultra 9 285HX, 128 GiB DDR5)",
+    "customerEdgeSlaMaxRssMiB": 512,
+    "customerEdgeSlaGpuVramMiB": 0,
+    "duckdbMemoryLimit": "256MB"
+  },
+  "pinLabel": "c0-7",
+  "wanGuardActive": true,
+  "wanEgressBytes": 0,
+  "wanBlockedAttempts": 0,
+  "prng": "mulberry32",
+  "seed": 20261215,
+  "eventCorpusSha256": "be6acf59d47eafeb6242042a8d57e7ad7b8c3223b0681d05fb5cbb6afd92336e",
+  "ruleCorpusSha256": "7708979c6de7b7ed3646b3bc1dfe7fee94f7bb666377eaa4c1c1abf94fb86733",
+  "corpusSha256": "e154ff722233cd3e4f6ab5994f144d03edb27c946e650327796bc6d46a7a5697",
+  "sigmahqCommitSha": "97a340da810a1dc0a0f937caf462c912a9923528",
+  "comparator": {
+    "name": "pySigma",
+    "status": "skipped_not_requested"
+  },
+  "suiteId": "suite2-sigmahq-coverage",
+  "mode": "full",
+  "corpusMode": "byo_sigmahq",
+  "ok": true,
+  "peakVmHwmKiB": 304276,
+  "measuredBeforeClose": true,
+  "coverage": {
+    "rulesTotal": 3163,
+    "dialects": {
+      "sqlite": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72
+      },
+      "duckdb": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72
+      },
+      "opensearch_dsl": {
+        "compiledCount": 3149,
+        "failedCount": 14,
+        "compileRatePct": 99.56
+      },
+      "splunk_spl": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72
+      },
+      "sentinel_kql": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72
+      },
+      "qradar_aql": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72
+      }
+    }
+  },
+  "compilationThroughput": {
+    "rulesTotal": 3163,
+    "dialects": {
+      "sqlite": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 708.0769,
+          "q25Ms": 730.9668,
+          "p50Ms": 766.1017,
+          "q75Ms": 768.7959,
+          "iqrMs": 37.8291,
+          "p95Ms": 812.0655,
+          "p99Ms": 822.9229,
+          "maxMs": 825.6372,
+          "meanMs": 758.5895,
+          "stdDevMs": 35.4315,
+          "cvPct": 4.6707,
+          "samplesMs": [
+            729.8335,
+            708.0769,
+            769.5535,
+            765.9381,
+            795.4779,
+            766.5232,
+            734.3665,
+            766.2653,
+            724.2225,
+            825.6372
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 4128.69,
+          "meanPerSec": 4169.58,
+          "p95PerSec": 3895.01,
+          "p99PerSec": 3843.62
+        }
+      },
+      "duckdb": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 732.9179,
+          "q25Ms": 760.1046,
+          "p50Ms": 767.9393,
+          "q75Ms": 776.3564,
+          "iqrMs": 16.2518,
+          "p95Ms": 783.04,
+          "p99Ms": 785.8826,
+          "maxMs": 786.5933,
+          "meanMs": 764.0842,
+          "stdDevMs": 17.6998,
+          "cvPct": 2.3165,
+          "samplesMs": [
+            758.9044,
+            732.9179,
+            763.705,
+            778.3771,
+            778.697,
+            770.169,
+            770.2942,
+            765.7097,
+            735.4741,
+            786.5933
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 4118.82,
+          "meanPerSec": 4139.6,
+          "p95PerSec": 4039.38,
+          "p99PerSec": 4024.77
+        }
+      },
+      "opensearch_dsl": {
+        "compiledCount": 3149,
+        "failedCount": 14,
+        "compileRatePct": 99.56,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 786.4495,
+          "q25Ms": 801.7703,
+          "p50Ms": 817.1721,
+          "q75Ms": 821.1825,
+          "iqrMs": 19.4122,
+          "p95Ms": 853.1161,
+          "p99Ms": 868.4885,
+          "maxMs": 872.3316,
+          "meanMs": 817.1745,
+          "stdDevMs": 23.6042,
+          "cvPct": 2.8885,
+          "samplesMs": [
+            815.3964,
+            786.4495,
+            796.0646,
+            816.9908,
+            822.2151,
+            829.6304,
+            818.0847,
+            797.2282,
+            817.3533,
+            872.3316
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 3870.67,
+          "meanPerSec": 3870.65,
+          "p95PerSec": 3707.58,
+          "p99PerSec": 3641.96
+        }
+      },
+      "splunk_spl": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 740.3888,
+          "q25Ms": 754.1097,
+          "p50Ms": 770.1672,
+          "q75Ms": 780.673,
+          "iqrMs": 26.5633,
+          "p95Ms": 796.7628,
+          "p99Ms": 798.2639,
+          "maxMs": 798.6392,
+          "meanMs": 769.1825,
+          "stdDevMs": 19.1354,
+          "cvPct": 2.4878,
+          "samplesMs": [
+            774.9019,
+            740.3888,
+            770.5949,
+            798.6392,
+            755.1214,
+            794.4695,
+            751.6003,
+            753.7725,
+            769.7395,
+            782.5967
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 4106.9,
+          "meanPerSec": 4112.16,
+          "p95PerSec": 3969.81,
+          "p99PerSec": 3962.35
+        }
+      },
+      "sentinel_kql": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 715.4798,
+          "q25Ms": 740.2112,
+          "p50Ms": 756.2529,
+          "q75Ms": 775.7521,
+          "iqrMs": 35.5409,
+          "p95Ms": 811.7184,
+          "p99Ms": 812.8966,
+          "maxMs": 813.1911,
+          "meanMs": 761.7472,
+          "stdDevMs": 31.57,
+          "cvPct": 4.1444,
+          "samplesMs": [
+            735.6675,
+            715.4798,
+            735.7156,
+            809.9184,
+            758.7577,
+            753.748,
+            760.4401,
+            780.8561,
+            753.698,
+            813.1911
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 4182.46,
+          "meanPerSec": 4152.3,
+          "p95PerSec": 3896.67,
+          "p99PerSec": 3891.02
+        }
+      },
+      "qradar_aql": {
+        "compiledCount": 3154,
+        "failedCount": 9,
+        "compileRatePct": 99.72,
+        "latency": {
+          "warmupIterations": 5,
+          "measuredIterations": 10,
+          "discardedWarmup": true,
+          "minMs": 717.7674,
+          "q25Ms": 731.0866,
+          "p50Ms": 755.9401,
+          "q75Ms": 769.4228,
+          "iqrMs": 38.3362,
+          "p95Ms": 789.0034,
+          "p99Ms": 789.0327,
+          "maxMs": 789.04,
+          "meanMs": 753.6807,
+          "stdDevMs": 25.1617,
+          "cvPct": 3.3385,
+          "samplesMs": [
+            727.9907,
+            757.4269,
+            754.4532,
+            788.9586,
+            789.04,
+            728.1408,
+            772.2931,
+            717.7674,
+            760.8118,
+            739.9242
+          ]
+        },
+        "throughput": {
+          "unitCount": 3163,
+          "p50PerSec": 4184.19,
+          "meanPerSec": 4196.74,
+          "p95PerSec": 4008.85,
+          "p99PerSec": 4008.71
+        }
+      }
+    },
+    "combinedAll6Dialects": {
+      "latency": {
+        "warmupIterations": 5,
+        "measuredIterations": 10,
+        "discardedWarmup": true,
+        "minMs": 4440.7398,
+        "q25Ms": 4566.3741,
+        "p50Ms": 4598.5827,
+        "q75Ms": 4685.1521,
+        "iqrMs": 118.778,
+        "p95Ms": 4792.6206,
+        "p99Ms": 4814.7433,
+        "maxMs": 4820.274,
+        "meanMs": 4624.4584,
+        "stdDevMs": 110.594,
+        "cvPct": 2.3915,
+        "samplesMs": [
+          4542.6945,
+          4440.7398,
+          4590.0867,
+          4758.8221,
+          4699.3092,
+          4642.6808,
+          4607.0788,
+          4581.5992,
+          4561.2991,
+          4820.274
+        ]
+      },
+      "throughput": {
+        "unitCount": 18978,
+        "p50PerSec": 4126.92,
+        "meanPerSec": 4103.83,
+        "p95PerSec": 3959.84,
+        "p99PerSec": 3941.64
+      }
+    }
+  },
+  "windowsVsNonWindows": {
+    "windows": {
+      "rulesTotal": 2426,
+      "byDialect": {
+        "sqlite": {
+          "compiledCount": 2419,
+          "failedCount": 7,
+          "compileRatePct": 99.71
+        },
+        "duckdb": {
+          "compiledCount": 2419,
+          "failedCount": 7,
+          "compileRatePct": 99.71
+        },
+        "opensearch_dsl": {
+          "compiledCount": 2415,
+          "failedCount": 11,
+          "compileRatePct": 99.55
+        },
+        "splunk_spl": {
+          "compiledCount": 2419,
+          "failedCount": 7,
+          "compileRatePct": 99.71
+        },
+        "sentinel_kql": {
+          "compiledCount": 2419,
+          "failedCount": 7,
+          "compileRatePct": 99.71
+        },
+        "qradar_aql": {
+          "compiledCount": 2419,
+          "failedCount": 7,
+          "compileRatePct": 99.71
+        }
+      }
+    },
+    "nonWindows": {
+      "rulesTotal": 737,
+      "byDialect": {
+        "sqlite": {
+          "compiledCount": 735,
+          "failedCount": 2,
+          "compileRatePct": 99.73
+        },
+        "duckdb": {
+          "compiledCount": 735,
+          "failedCount": 2,
+          "compileRatePct": 99.73
+        },
+        "opensearch_dsl": {
+          "compiledCount": 734,
+          "failedCount": 3,
+          "compileRatePct": 99.59
+        },
+        "splunk_spl": {
+          "compiledCount": 735,
+          "failedCount": 2,
+          "compileRatePct": 99.73
+        },
+        "sentinel_kql": {
+          "compiledCount": 735,
+          "failedCount": 2,
+          "compileRatePct": 99.73
+        },
+        "qradar_aql": {
+          "compiledCount": 735,
+          "failedCount": 2,
+          "compileRatePct": 99.73
+        }
+      },
+      "bySubdirectory": {
+        "web": {
+          "rulesTotal": 45,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 45,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "linux/auditd": {
+          "rulesTotal": 53,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 53,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "cloud/aws": {
+          "rulesTotal": 58,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            },
+            "duckdb": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            },
+            "opensearch_dsl": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            },
+            "splunk_spl": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            },
+            "sentinel_kql": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            },
+            "qradar_aql": {
+              "compiledCount": 56,
+              "failedCount": 2,
+              "compileRatePct": 96.55
+            }
+          }
+        },
+        "cloud/azure": {
+          "rulesTotal": 123,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 123,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "cloud/okta": {
+          "rulesTotal": 21,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "cloud/gcp": {
+          "rulesTotal": 26,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 26,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "application/kubernetes": {
+          "rulesTotal": 16,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 16,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "network/zeek": {
+          "rulesTotal": 21,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 21,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "network/dns": {
+          "rulesTotal": 8,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 8,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "macos": {
+          "rulesTotal": 69,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 69,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 69,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 68,
+              "failedCount": 1,
+              "compileRatePct": 98.55
+            },
+            "splunk_spl": {
+              "compiledCount": 69,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 69,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 69,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        },
+        "other": {
+          "rulesTotal": 297,
+          "byDialect": {
+            "sqlite": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "duckdb": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "opensearch_dsl": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "splunk_spl": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "sentinel_kql": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            },
+            "qradar_aql": {
+              "compiledCount": 297,
+              "failedCount": 0,
+              "compileRatePct": 100
+            }
+          }
+        }
+      }
+    }
+  },
+  "errorHistogram": {
+    "totalFailures": 59,
+    "byCode": {
+      "ERR_SIGMA_UNKNOWN_MODIFIER": 30,
+      "ERR_SIGMA_REGEX_REDOS_REJECTED": 18,
+      "ERR_SIGMA_YAML_TOO_LARGE": 6,
+      "ERR_SIGMA_REGEX_UNSUPPORTED_LUCENE": 5
+    },
+    "byDialect": {
+      "sqlite": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      },
+      "duckdb": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      },
+      "opensearch_dsl": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_REGEX_UNSUPPORTED_LUCENE": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      },
+      "splunk_spl": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      },
+      "sentinel_kql": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      },
+      "qradar_aql": {
+        "ERR_SIGMA_UNKNOWN_MODIFIER": 5,
+        "ERR_SIGMA_YAML_TOO_LARGE": 1,
+        "ERR_SIGMA_REGEX_REDOS_REJECTED": 3
+      }
+    }
+  }
+}

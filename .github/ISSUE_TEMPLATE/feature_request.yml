@@ -1,0 +1,39 @@
+name: Feature Request
+description: Propose a new OCSF field mapping, Sigma modifier enhancement, or Apache-2.0 core capability
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest improvements for **J-Sigma** (`@j-tech-sa/sigma`).
+        Note that J-Sigma intentionally stays focused on single-event Sigma-to-OCSF compilation, safe dialect translation, and deterministic SQLite/DuckDB/OpenSearch evaluation under Apache-2.0.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What detection-engineering workflow or SIEM dialect gap does this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Describe the API, CLI, or OCSF schema extension you have in mind using synthetic examples only.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope_confirm
+    attributes:
+      label: Scope, License & Privacy Checks
+      options:
+        - label: Compatible with Apache-2.0 and permissive transitive dependencies (no GPL/LGPL/SSPL/BSL/ELv2/RPL/MPL-2.0)
+          required: true
+        - label: Zero network telemetry or external runtime calls required (0.0 B default WAN egress)
+          required: true
+        - label: All included Sigma rules, event samples, hostnames, and examples are 100% synthetic and anonymized with zero real hostnames, user PII, credentials, or secrets (Saudi PDPL Article 29)
+          required: true

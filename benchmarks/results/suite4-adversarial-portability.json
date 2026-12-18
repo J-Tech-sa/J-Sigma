@@ -1,0 +1,470 @@
+{
+  "schemaVersion": "2.0.0",
+  "packageName": "@j-tech-sa/sigma",
+  "packageVersion": "1.0.0",
+  "gitCommitSha": "2400ad8c5ba58cb793529becd894dcdf2677bd6d",
+  "nodeVersion": "v22.22.3",
+  "duckdbVersion": "2.0.1-r.1",
+  "duckdbMemoryLimit": "256MB",
+  "platform": "linux",
+  "arch": "x64",
+  "kernelRelease": "7.2.15-76070215-generic",
+  "cpuModel": "Intel(R) Core(TM) Ultra 9 285HX",
+  "cpuCoresVisible": 24,
+  "availableParallelism": 8,
+  "cpuGovernor": "powersave",
+  "procCpusAllowedList": "0-7",
+  "envPre": {
+    "capturedAtIso": "2026-12-18T00:07:06.054Z",
+    "loadAvg1m": 6.02,
+    "loadAvg5m": 3.81,
+    "loadAvg15m": 3.18,
+    "cpuGovernor": "powersave",
+    "thermalZones": [
+      {
+        "zone": "thermal_zone0",
+        "type": "acpitz",
+        "tempC": 93
+      },
+      {
+        "zone": "thermal_zone1",
+        "type": "acpitz",
+        "tempC": 60
+      },
+      {
+        "zone": "thermal_zone10",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone11",
+        "type": "acpitz",
+        "tempC": 0
+      },
+      {
+        "zone": "thermal_zone12",
+        "type": "SEN1",
+        "tempC": 63
+      },
+      {
+        "zone": "thermal_zone13",
+        "type": "INT3400 Thermal",
+        "tempC": 20
+      },
+      {
+        "zone": "thermal_zone14",
+        "type": "SEN2",
+        "tempC": 59
+      },
+      {
+        "zone": "thermal_zone15",
+        "type": "SEN4",
+        "tempC": 60
+      },
+      {
+        "zone": "thermal_zone16",
+        "type": "SEN5",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone17",
+        "type": "TCPU",
+        "tempC": 82
+      },
+      {
+        "zone": "thermal_zone18",
+        "type": "TCPU_PCI",
+        "tempC": 82
+      },
+      {
+        "zone": "thermal_zone19",
+        "type": "SEN6",
+        "tempC": 44
+      },
+      {
+        "zone": "thermal_zone2",
+        "type": "acpitz",
+        "tempC": 63
+      },
+      {
+        "zone": "thermal_zone20",
+        "type": "x86_pkg_temp",
+        "tempC": 81
+      },
+      {
+        "zone": "thermal_zone21",
+        "type": "iwlwifi_1",
+        "tempC": 51
+      },
+      {
+        "zone": "thermal_zone3",
+        "type": "acpitz",
+        "tempC": 59
+      },
+      {
+        "zone": "thermal_zone4",
+        "type": "acpitz",
+        "tempC": 31
+      },
+      {
+        "zone": "thermal_zone5",
+        "type": "acpitz",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone6",
+        "type": "acpitz",
+        "tempC": 44
+      },
+      {
+        "zone": "thermal_zone7",
+        "type": "acpitz",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone8",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone9",
+        "type": "acpitz",
+        "tempC": 30
+      }
+    ]
+  },
+  "envPost": {
+    "capturedAtIso": "2026-12-18T00:07:18.868Z",
+    "loadAvg1m": 5.06,
+    "loadAvg5m": 3.7,
+    "loadAvg15m": 3.15,
+    "cpuGovernor": "powersave",
+    "thermalZones": [
+      {
+        "zone": "thermal_zone0",
+        "type": "acpitz",
+        "tempC": 92
+      },
+      {
+        "zone": "thermal_zone1",
+        "type": "acpitz",
+        "tempC": 58
+      },
+      {
+        "zone": "thermal_zone10",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone11",
+        "type": "acpitz",
+        "tempC": 0
+      },
+      {
+        "zone": "thermal_zone12",
+        "type": "SEN1",
+        "tempC": 61
+      },
+      {
+        "zone": "thermal_zone13",
+        "type": "INT3400 Thermal",
+        "tempC": 20
+      },
+      {
+        "zone": "thermal_zone14",
+        "type": "SEN2",
+        "tempC": 58
+      },
+      {
+        "zone": "thermal_zone15",
+        "type": "SEN4",
+        "tempC": 58
+      },
+      {
+        "zone": "thermal_zone16",
+        "type": "SEN5",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone17",
+        "type": "TCPU",
+        "tempC": 78
+      },
+      {
+        "zone": "thermal_zone18",
+        "type": "TCPU_PCI",
+        "tempC": 78
+      },
+      {
+        "zone": "thermal_zone19",
+        "type": "SEN6",
+        "tempC": 44
+      },
+      {
+        "zone": "thermal_zone2",
+        "type": "acpitz",
+        "tempC": 61
+      },
+      {
+        "zone": "thermal_zone20",
+        "type": "x86_pkg_temp",
+        "tempC": 78
+      },
+      {
+        "zone": "thermal_zone21",
+        "type": "iwlwifi_1",
+        "tempC": 52
+      },
+      {
+        "zone": "thermal_zone3",
+        "type": "acpitz",
+        "tempC": 58
+      },
+      {
+        "zone": "thermal_zone4",
+        "type": "acpitz",
+        "tempC": 31
+      },
+      {
+        "zone": "thermal_zone5",
+        "type": "acpitz",
+        "tempC": 53
+      },
+      {
+        "zone": "thermal_zone6",
+        "type": "acpitz",
+        "tempC": 44
+      },
+      {
+        "zone": "thermal_zone7",
+        "type": "acpitz",
+        "tempC": 39
+      },
+      {
+        "zone": "thermal_zone8",
+        "type": "acpitz",
+        "tempC": 30
+      },
+      {
+        "zone": "thermal_zone9",
+        "type": "acpitz",
+        "tempC": 30
+      }
+    ]
+  },
+  "totalMemMiB": 128231,
+  "cudaVisibleDevices": "",
+  "gpuUsedMiB": 0,
+  "hardwareProfile": {
+    "executionTarget": "cpu_only",
+    "hostLabel": "HP ZBook Fury G1i 16 (Intel Core Ultra 9 285HX, 128 GiB DDR5)",
+    "customerEdgeSlaMaxRssMiB": 512,
+    "customerEdgeSlaGpuVramMiB": 0,
+    "duckdbMemoryLimit": "256MB"
+  },
+  "pinLabel": "c0-7",
+  "wanGuardActive": true,
+  "wanEgressBytes": 0,
+  "wanBlockedAttempts": 0,
+  "prng": "mulberry32",
+  "seed": 20261215,
+  "eventCorpusSha256": "35d6a0e8929087fbc591f0321d8ed5ade4d5af431161f7de06f0447537472f86",
+  "ruleCorpusSha256": "546a892c64adc20d7d12c2a2a7cb623d8efaef4f51efdb347e7e581cdeab238f",
+  "corpusSha256": "864dcbb2d196471cae726f7850ec8241375b4a67b7e4e75b76be2603ea2fffb8",
+  "suiteId": "suite4-adversarial-portability",
+  "mode": "full",
+  "ok": true,
+  "redosTorture": {
+    "patternsTestedCount": 7,
+    "patternsTested": [
+      "(a+){1,30}$",
+      "(?:.*\\)){1,}",
+      "(a+a){2,}$",
+      "(a{1,50}){1,50}",
+      "a+a+a+a+a+b",
+      "(a|aa)+$",
+      "([a-zA-Z]+)*$"
+    ],
+    "wildcard50Over10kAsMatched": false,
+    "allRejectedWithExpectedCode": true,
+    "expectedErrorCode": "ERR_SIGMA_REGEX_REDOS_REJECTED",
+    "runsPerBatch": 200,
+    "opsPerBatch": 5800,
+    "singleCallWorstCaseP99Ms": 0.1828,
+    "singleCallMaxMs": 1.3792,
+    "latency": {
+      "warmupIterations": 5,
+      "measuredIterations": 10,
+      "discardedWarmup": true,
+      "minMs": 536.8557,
+      "q25Ms": 548.3795,
+      "p50Ms": 562.584,
+      "q75Ms": 569.1923,
+      "iqrMs": 20.8128,
+      "p95Ms": 577.8102,
+      "p99Ms": 581.1292,
+      "maxMs": 581.9589,
+      "meanMs": 559.7077,
+      "stdDevMs": 14.6306,
+      "cvPct": 2.614,
+      "samplesMs": [
+        544.3323,
+        536.8557,
+        581.9589,
+        562.5327,
+        560.5213,
+        563.0275,
+        562.6353,
+        572.7395,
+        571.2472,
+        541.2268
+      ]
+    },
+    "throughput": {
+      "unitCount": 5800,
+      "p50PerSec": 10309.57,
+      "meanPerSec": 10362.55,
+      "p95PerSec": 10037.9,
+      "p99PerSec": 9980.57
+    }
+  },
+  "wanProbe": {
+    "probedSurfacesCount": 12,
+    "allSurfacesBlocked": true,
+    "surfaces": [
+      {
+        "surface": "net.Socket.connect",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "tls.connect",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "http.request",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "http.get",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "https.request",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "https.get",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "http2.connect",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "dgram.createSocket",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "dns.lookup",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "dns.promises.lookup",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "globalThis.fetch",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      },
+      {
+        "surface": "globalThis.WebSocket",
+        "blocked": true,
+        "errorCode": "ERR_WAN_EGRESS_NONZERO"
+      }
+    ],
+    "wanEgressBytes": 0,
+    "wanBlockedAttemptsAfterReset": 0
+  },
+  "omitOptional": {
+    "errDuckDbUnavailableVerified": true,
+    "sqliteOnly": {
+      "peakVmHwmKiB": 82892,
+      "peakVmRssKiB": 82892,
+      "measuredBeforeClose": true,
+      "latency": {
+        "warmupIterations": 5,
+        "measuredIterations": 10,
+        "discardedWarmup": true,
+        "minMs": 95.0169,
+        "q25Ms": 97.4783,
+        "p50Ms": 98.5169,
+        "q75Ms": 98.8069,
+        "iqrMs": 1.3286,
+        "p95Ms": 100.2595,
+        "p99Ms": 100.3499,
+        "maxMs": 100.3725,
+        "meanMs": 98.2728,
+        "stdDevMs": 1.535,
+        "cvPct": 1.562,
+        "samplesMs": [
+          100.1215,
+          98.1904,
+          100.3725,
+          95.0169,
+          98.5062,
+          97.2409,
+          98.6728,
+          97.2274,
+          98.8516,
+          98.5275
+        ]
+      }
+    },
+    "duckdbEnabled": {
+      "peakVmHwmKiB": 159228,
+      "peakVmRssKiB": 159228,
+      "measuredBeforeClose": true,
+      "latency": {
+        "warmupIterations": 5,
+        "measuredIterations": 10,
+        "discardedWarmup": true,
+        "minMs": 161.2561,
+        "q25Ms": 164.1564,
+        "p50Ms": 166.6462,
+        "q75Ms": 169.0147,
+        "iqrMs": 4.8583,
+        "p95Ms": 174.5125,
+        "p99Ms": 175.2524,
+        "maxMs": 175.4374,
+        "meanMs": 167.2728,
+        "stdDevMs": 4.5125,
+        "cvPct": 2.6977,
+        "samplesMs": [
+          164.1805,
+          163.5463,
+          175.4374,
+          161.2561,
+          165.2015,
+          168.0909,
+          168.1978,
+          173.382,
+          169.287,
+          164.1484
+        ]
+      }
+    },
+    "rssSavingsKiB": 76336,
+    "rssSavingsPct": 47.94
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./.test-dist",
+    "declaration": false,
+    "paths": {
+      "@j-tech-sa/sigma": ["./src/index.ts"],
+      "@j-tech-sa/sigma/core": ["./src/core/index.ts"],
+      "@j-tech-sa/sigma/dialects": ["./src/core/plugins/index.ts"],
+      "@j-tech-sa/sigma/duckdb": ["./src/core/duckdb-engine.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

@@ -1,0 +1,22 @@
+title: Synthetic Startup Registry Persistence Write
+id: synthetic-bench-win-reg-0002
+status: stable
+description: Detects synthetic persistence registry value writes under Run keys outside approved vendor directories.
+author: J-Tech Synthetic Benchmark Suite
+date: 2026-12-15
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  sel_reg:
+    TargetObject|contains: '\CurrentVersion\Run\'
+    Details|contains: '\Public\'
+  filter_approved:
+    Details|startswith: 'C:\Program Files\SyntheticVendor\'
+  condition: sel_reg and not filter_approved
+falsepositives:
+  - Approved synthetic endpoint configuration agents
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1547.001

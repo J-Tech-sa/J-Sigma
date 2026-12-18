@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="20" role="img" aria-label="TypeScript: Strict ESM">
+  <title>TypeScript: Strict ESM</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="146" height="20" rx="3" fill="#ffffff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="72" height="20" fill="#0B0F19"/>
+    <rect x="72" width="74" height="20" fill="#0A7FB0"/>
+    <rect width="146" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
+    <text x="36" y="14" fill="#000000" fill-opacity=".25">TypeScript</text>
+    <text x="36" y="13">TypeScript</text>
+    <text x="109" y="14" fill="#000000" fill-opacity=".25">Strict ESM</text>
+    <text x="109" y="13">Strict ESM</text>
+  </g>
+</svg>
