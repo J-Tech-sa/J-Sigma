@@ -2282,7 +2282,15 @@ detection:
         }
       }
 
-      // Scoped (?i:...) / mid-pattern (?imsx-) fail closed with ERR_SIGMA_REGEX_UNSUPPORTED_LUCENE in OpenSearch DSL translator & compiler
+      // Scoped (?i:...) / mid-pattern (?imsx-) fail closed in OpenSearch DSL translator & compiler;
+      // SQLite (V8) & DuckDB fail closed on Node 22 and match with parity on Node 24 ES2025 (?i:...) while failing closed on unscoped mid-pattern (?i)
+      let supportsScopedModifiers = true;
+      try {
+        new RegExp('(?i:a)');
+      } catch {
+        supportsScopedModifiers = false;
+      }
+
       for (const unsupportedPat of ['(?i:admin)', 'prefix_(?i:admin)', 'prefix_(?-i:ADMIN)', 'prefix_(?i)admin']) {
         assert.throws(
           () => translatePcreToLuceneRegexp(unsupportedPat, []),
@@ -2301,11 +2309,30 @@ detection:
           (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_UNSUPPORTED_LUCENE),
           `Expected DSL compiler ERR_SIGMA_REGEX_UNSUPPORTED_LUCENE for ${unsupportedPat}`,
         );
-        for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
-          const comp = compileSigmaRule(mkRule(`scoped-${dialect}`, unsupportedPat), {
-            targetDialect: dialect,
-          });
-          assert.equal(comp.valid, false, `Expected ${dialect} fail-closed for ${unsupportedPat}`);
+
+        const compDsl = compileSigmaRule(mkRule('scoped-opensearch_dsl', unsupportedPat), {
+          targetDialect: 'opensearch_dsl',
+        });
+        assert.equal(compDsl.valid, false, `Expected opensearch_dsl fail-closed for ${unsupportedPat}`);
+
+        const compSq = compileSigmaRule(mkRule('scoped-sqlite', unsupportedPat), {
+          targetDialect: 'sqlite',
+        });
+        const compDk = compileSigmaRule(mkRule('scoped-duckdb', unsupportedPat), {
+          targetDialect: 'duckdb',
+        });
+        if (!supportsScopedModifiers || unsupportedPat === 'prefix_(?i)admin') {
+          assert.equal(compSq.valid, false, `Expected sqlite fail-closed for ${unsupportedPat}`);
+          assert.equal(compDk.valid, false, `Expected duckdb fail-closed for ${unsupportedPat}`);
+        } else {
+          assert.equal(compSq.valid, true, `Expected Node 24 ES2025 sqlite compile for ${unsupportedPat}`);
+          assert.equal(compDk.valid, true, `Expected Node 24 ES2025 duckdb compile for ${unsupportedPat}`);
+          const sqHits = [...sq.evaluateRule(compSq).matchedEventUids].sort();
+          const dkHits = [...(await dk.evaluateRule(compDk)).matchedEventUids].sort();
+          assert.deepEqual(sqHits, dkHits, `Expected sqlite/duckdb parity for ${unsupportedPat}`);
+          if (unsupportedPat === '(?i:admin)') {
+            assert.deepEqual(sqHits, ['ev-scoped-lower', 'ev-scoped-upper']);
+          }
         }
       }
     } finally {
