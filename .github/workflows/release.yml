@@ -562,6 +562,7 @@ jobs:
           name: j-sigma-release-artifacts
           path: .tarballs/*
           if-no-files-found: error
+          include-hidden-files: true
 
   publish-npm:
     needs: verify
