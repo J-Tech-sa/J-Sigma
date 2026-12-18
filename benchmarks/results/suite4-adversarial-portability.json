@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "packageName": "@j-tech-sa/sigma",
   "packageVersion": "1.0.0",
-  "gitCommitSha": "2400ad8c5ba58cb793529becd894dcdf2677bd6d",
+  "gitCommitSha": "13fd777be8d199a1d1e12dd6c060f34be4f82f93",
   "nodeVersion": "v22.22.3",
   "duckdbVersion": "2.0.1-r.1",
   "duckdbMemoryLimit": "256MB",
@@ -15,21 +15,21 @@
   "cpuGovernor": "powersave",
   "procCpusAllowedList": "0-7",
   "envPre": {
-    "capturedAtIso": "2026-12-18T00:07:06.054Z",
-    "loadAvg1m": 6.02,
-    "loadAvg5m": 3.81,
-    "loadAvg15m": 3.18,
+    "capturedAtIso": "2026-12-18T02:34:20.929Z",
+    "loadAvg1m": 1.95,
+    "loadAvg5m": 2.31,
+    "loadAvg15m": 3.88,
     "cpuGovernor": "powersave",
     "thermalZones": [
       {
         "zone": "thermal_zone0",
         "type": "acpitz",
-        "tempC": 93
+        "tempC": 92
       },
       {
         "zone": "thermal_zone1",
         "type": "acpitz",
-        "tempC": 60
+        "tempC": 52
       },
       {
         "zone": "thermal_zone10",
@@ -44,7 +44,7 @@
       {
         "zone": "thermal_zone12",
         "type": "SEN1",
-        "tempC": 63
+        "tempC": 54
       },
       {
         "zone": "thermal_zone13",
@@ -54,72 +54,72 @@
       {
         "zone": "thermal_zone14",
         "type": "SEN2",
-        "tempC": 59
+        "tempC": 51
       },
       {
         "zone": "thermal_zone15",
         "type": "SEN4",
-        "tempC": 60
+        "tempC": 52
       },
       {
         "zone": "thermal_zone16",
         "type": "SEN5",
-        "tempC": 39
+        "tempC": 37
       },
       {
         "zone": "thermal_zone17",
         "type": "TCPU",
-        "tempC": 82
+        "tempC": 72
       },
       {
         "zone": "thermal_zone18",
         "type": "TCPU_PCI",
-        "tempC": 82
+        "tempC": 72
       },
       {
         "zone": "thermal_zone19",
         "type": "SEN6",
-        "tempC": 44
+        "tempC": 41
       },
       {
         "zone": "thermal_zone2",
         "type": "acpitz",
-        "tempC": 63
+        "tempC": 54
       },
       {
         "zone": "thermal_zone20",
         "type": "x86_pkg_temp",
-        "tempC": 81
+        "tempC": 73
       },
       {
         "zone": "thermal_zone21",
         "type": "iwlwifi_1",
-        "tempC": 51
+        "tempC": 47
       },
       {
         "zone": "thermal_zone3",
         "type": "acpitz",
-        "tempC": 59
+        "tempC": 51
       },
       {
         "zone": "thermal_zone4",
         "type": "acpitz",
-        "tempC": 31
+        "tempC": 30
       },
       {
         "zone": "thermal_zone5",
         "type": "acpitz",
-        "tempC": 53
+        "tempC": 48
       },
       {
         "zone": "thermal_zone6",
         "type": "acpitz",
-        "tempC": 44
+        "tempC": 41
       },
       {
         "zone": "thermal_zone7",
         "type": "acpitz",
-        "tempC": 39
+        "tempC": 37
       },
       {
         "zone": "thermal_zone8",
@@ -134,21 +134,21 @@
     ]
   },
   "envPost": {
-    "capturedAtIso": "2026-12-18T00:07:18.868Z",
-    "loadAvg1m": 5.06,
-    "loadAvg5m": 3.7,
-    "loadAvg15m": 3.15,
+    "capturedAtIso": "2026-12-18T02:34:33.413Z",
+    "loadAvg1m": 1.88,
+    "loadAvg5m": 2.29,
+    "loadAvg15m": 3.86,
     "cpuGovernor": "powersave",
     "thermalZones": [
       {
         "zone": "thermal_zone0",
         "type": "acpitz",
-        "tempC": 92
+        "tempC": 91
       },
       {
         "zone": "thermal_zone1",
         "type": "acpitz",
-        "tempC": 58
+        "tempC": 52
       },
       {
         "zone": "thermal_zone10",
@@ -163,7 +163,7 @@
       {
         "zone": "thermal_zone12",
         "type": "SEN1",
-        "tempC": 61
+        "tempC": 54
       },
       {
         "zone": "thermal_zone13",
@@ -173,72 +173,72 @@
       {
         "zone": "thermal_zone14",
         "type": "SEN2",
-        "tempC": 58
+        "tempC": 51
       },
       {
         "zone": "thermal_zone15",
         "type": "SEN4",
-        "tempC": 58
+        "tempC": 52
       },
       {
         "zone": "thermal_zone16",
         "type": "SEN5",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone17",
         "type": "TCPU",
-        "tempC": 78
+        "tempC": 71
       },
       {
         "zone": "thermal_zone18",
         "type": "TCPU_PCI",
-        "tempC": 78
+        "tempC": 71
       },
       {
         "zone": "thermal_zone19",
         "type": "SEN6",
-        "tempC": 44
+        "tempC": 41
       },
       {
         "zone": "thermal_zone2",
         "type": "acpitz",
-        "tempC": 61
+        "tempC": 54
       },
       {
         "zone": "thermal_zone20",
         "type": "x86_pkg_temp",
-        "tempC": 78
+        "tempC": 71
       },
       {
         "zone": "thermal_zone21",
         "type": "iwlwifi_1",
-        "tempC": 52
+        "tempC": 47
       },
       {
         "zone": "thermal_zone3",
         "type": "acpitz",
-        "tempC": 58
+        "tempC": 51
       },
       {
         "zone": "thermal_zone4",
         "type": "acpitz",
-        "tempC": 31
+        "tempC": 30
       },
       {
         "zone": "thermal_zone5",
         "type": "acpitz",
-        "tempC": 53
+        "tempC": 48
       },
       {
         "zone": "thermal_zone6",
         "type": "acpitz",
-        "tempC": 44
+        "tempC": 41
       },
       {
         "zone": "thermal_zone7",
         "type": "acpitz",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone8",
@@ -290,42 +290,42 @@
     "expectedErrorCode": "ERR_SIGMA_REGEX_REDOS_REJECTED",
     "runsPerBatch": 200,
     "opsPerBatch": 5800,
-    "singleCallWorstCaseP99Ms": 0.1828,
-    "singleCallMaxMs": 1.3792,
+    "singleCallWorstCaseP99Ms": 0.1735,
+    "singleCallMaxMs": 1.3897,
     "latency": {
       "warmupIterations": 5,
       "measuredIterations": 10,
       "discardedWarmup": true,
-      "minMs": 536.8557,
-      "q25Ms": 548.3795,
-      "p50Ms": 562.584,
-      "q75Ms": 569.1923,
-      "iqrMs": 20.8128,
-      "p95Ms": 577.8102,
-      "p99Ms": 581.1292,
-      "maxMs": 581.9589,
-      "meanMs": 559.7077,
-      "stdDevMs": 14.6306,
-      "cvPct": 2.614,
+      "minMs": 527.8352,
+      "q25Ms": 534.15,
+      "p50Ms": 535.9373,
+      "q75Ms": 540.0274,
+      "iqrMs": 5.8774,
+      "p95Ms": 542.1852,
+      "p99Ms": 542.5198,
+      "maxMs": 542.6034,
+      "meanMs": 536.5102,
+      "stdDevMs": 4.5144,
+      "cvPct": 0.8414,
       "samplesMs": [
-        544.3323,
-        536.8557,
-        581.9589,
-        562.5327,
-        560.5213,
-        563.0275,
-        562.6353,
-        572.7395,
-        571.2472,
-        541.2268
+        541.6741,
+        538.8566,
+        540.4177,
+        534.914,
+        533.8953,
+        533.0311,
+        536.7888,
+        542.6034,
+        535.0858,
+        527.8352
       ]
     },
     "throughput": {
       "unitCount": 5800,
-      "p50PerSec": 10309.57,
-      "meanPerSec": 10362.55,
-      "p95PerSec": 10037.9,
-      "p99PerSec": 9980.57
+      "p50PerSec": 10822.16,
+      "meanPerSec": 10810.61,
+      "p95PerSec": 10697.45,
+      "p99PerSec": 10690.85
     }
   },
   "wanProbe": {
@@ -399,72 +399,72 @@
   "omitOptional": {
     "errDuckDbUnavailableVerified": true,
     "sqliteOnly": {
-      "peakVmHwmKiB": 82892,
-      "peakVmRssKiB": 82892,
+      "peakVmHwmKiB": 82764,
+      "peakVmRssKiB": 82764,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 10,
         "discardedWarmup": true,
-        "minMs": 95.0169,
-        "q25Ms": 97.4783,
-        "p50Ms": 98.5169,
-        "q75Ms": 98.8069,
-        "iqrMs": 1.3286,
-        "p95Ms": 100.2595,
-        "p99Ms": 100.3499,
-        "maxMs": 100.3725,
-        "meanMs": 98.2728,
-        "stdDevMs": 1.535,
-        "cvPct": 1.562,
+        "minMs": 93.6928,
+        "q25Ms": 95.0649,
+        "p50Ms": 95.5892,
+        "q75Ms": 96.3068,
+        "iqrMs": 1.2419,
+        "p95Ms": 97.0726,
+        "p99Ms": 97.3948,
+        "maxMs": 97.4753,
+        "meanMs": 95.5974,
+        "stdDevMs": 1.0988,
+        "cvPct": 1.1494,
         "samplesMs": [
-          100.1215,
-          98.1904,
-          100.3725,
-          95.0169,
-          98.5062,
-          97.2409,
-          98.6728,
-          97.2274,
-          98.8516,
-          98.5275
+          96.5805,
+          96.5061,
+          95.5931,
+          95.7089,
+          94.914,
+          95.5175,
+          94.4,
+          95.5853,
+          93.6928,
+          97.4753
         ]
       }
     },
     "duckdbEnabled": {
-      "peakVmHwmKiB": 159228,
-      "peakVmRssKiB": 159228,
+      "peakVmHwmKiB": 159160,
+      "peakVmRssKiB": 159160,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 10,
         "discardedWarmup": true,
-        "minMs": 161.2561,
-        "q25Ms": 164.1564,
-        "p50Ms": 166.6462,
-        "q75Ms": 169.0147,
-        "iqrMs": 4.8583,
-        "p95Ms": 174.5125,
-        "p99Ms": 175.2524,
-        "maxMs": 175.4374,
-        "meanMs": 167.2728,
-        "stdDevMs": 4.5125,
-        "cvPct": 2.6977,
+        "minMs": 160.054,
+        "q25Ms": 161.8898,
+        "p50Ms": 162.12,
+        "q75Ms": 162.3286,
+        "iqrMs": 0.4388,
+        "p95Ms": 163.3361,
+        "p99Ms": 163.9561,
+        "maxMs": 164.1111,
+        "meanMs": 162.0439,
+        "stdDevMs": 1.0236,
+        "cvPct": 0.6317,
         "samplesMs": [
-          164.1805,
-          163.5463,
-          175.4374,
-          161.2561,
-          165.2015,
-          168.0909,
-          168.1978,
-          173.382,
-          169.287,
-          164.1484
+          162.3889,
+          162.026,
+          162.3298,
+          160.054,
+          162.1929,
+          161.8444,
+          161.1195,
+          162.0471,
+          164.1111,
+          162.325
         ]
       }
     },
-    "rssSavingsKiB": 76336,
-    "rssSavingsPct": 47.94
+    "rssSavingsKiB": 76396,
+    "rssSavingsPct": 48
   }
 }

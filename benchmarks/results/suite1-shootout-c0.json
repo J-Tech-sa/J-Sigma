@@ -2,7 +2,7 @@
   "schemaVersion": "2.0.0",
   "packageName": "@j-tech-sa/sigma",
   "packageVersion": "1.0.0",
-  "gitCommitSha": "2400ad8c5ba58cb793529becd894dcdf2677bd6d",
+  "gitCommitSha": "13fd777be8d199a1d1e12dd6c060f34be4f82f93",
   "nodeVersion": "v22.22.3",
   "duckdbVersion": "2.0.1-r.1",
   "duckdbMemoryLimit": "256MB",
@@ -15,21 +15,21 @@
   "cpuGovernor": "powersave",
   "procCpusAllowedList": "0",
   "envPre": {
-    "capturedAtIso": "2026-12-17T23:51:48.244Z",
-    "loadAvg1m": 2.19,
-    "loadAvg5m": 2.56,
-    "loadAvg15m": 3.11,
+    "capturedAtIso": "2026-12-18T02:19:54.763Z",
+    "loadAvg1m": 4.45,
+    "loadAvg5m": 6.61,
+    "loadAvg15m": 6.23,
     "cpuGovernor": "powersave",
     "thermalZones": [
       {
         "zone": "thermal_zone0",
         "type": "acpitz",
-        "tempC": 73
+        "tempC": 66
       },
       {
         "zone": "thermal_zone1",
         "type": "acpitz",
-        "tempC": 57
+        "tempC": 50
       },
       {
         "zone": "thermal_zone10",
@@ -44,7 +44,7 @@
       {
         "zone": "thermal_zone12",
         "type": "SEN1",
-        "tempC": 59
+        "tempC": 52
       },
       {
         "zone": "thermal_zone13",
@@ -54,52 +54,52 @@
       {
         "zone": "thermal_zone14",
         "type": "SEN2",
-        "tempC": 54
+        "tempC": 49
       },
       {
         "zone": "thermal_zone15",
         "type": "SEN4",
-        "tempC": 57
+        "tempC": 50
       },
       {
         "zone": "thermal_zone16",
         "type": "SEN5",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone17",
         "type": "TCPU",
-        "tempC": 81
+        "tempC": 78
       },
       {
         "zone": "thermal_zone18",
         "type": "TCPU_PCI",
-        "tempC": 81
+        "tempC": 78
       },
       {
         "zone": "thermal_zone19",
         "type": "SEN6",
-        "tempC": 43
+        "tempC": 42
       },
       {
         "zone": "thermal_zone2",
         "type": "acpitz",
-        "tempC": 59
+        "tempC": 52
       },
       {
         "zone": "thermal_zone20",
         "type": "x86_pkg_temp",
-        "tempC": 80
+        "tempC": 78
       },
       {
         "zone": "thermal_zone21",
         "type": "iwlwifi_1",
-        "tempC": 50
+        "tempC": 48
       },
       {
         "zone": "thermal_zone3",
         "type": "acpitz",
-        "tempC": 54
+        "tempC": 49
       },
       {
         "zone": "thermal_zone4",
@@ -109,17 +109,17 @@
       {
         "zone": "thermal_zone5",
         "type": "acpitz",
-        "tempC": 50
+        "tempC": 47
       },
       {
         "zone": "thermal_zone6",
         "type": "acpitz",
-        "tempC": 43
+        "tempC": 42
       },
       {
         "zone": "thermal_zone7",
         "type": "acpitz",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone8",
@@ -134,10 +134,10 @@
     ]
   },
   "envPost": {
-    "capturedAtIso": "2026-12-17T23:54:31.316Z",
-    "loadAvg1m": 3.8,
-    "loadAvg5m": 3.21,
-    "loadAvg15m": 3.27,
+    "capturedAtIso": "2026-12-18T02:22:32.343Z",
+    "loadAvg1m": 5.84,
+    "loadAvg5m": 6.35,
+    "loadAvg15m": 6.19,
     "cpuGovernor": "powersave",
     "thermalZones": [
       {
@@ -148,7 +148,7 @@
       {
         "zone": "thermal_zone1",
         "type": "acpitz",
-        "tempC": 55
+        "tempC": 54
       },
       {
         "zone": "thermal_zone10",
@@ -163,7 +163,7 @@
       {
         "zone": "thermal_zone12",
         "type": "SEN1",
-        "tempC": 58
+        "tempC": 56
       },
       {
         "zone": "thermal_zone13",
@@ -173,42 +173,42 @@
       {
         "zone": "thermal_zone14",
         "type": "SEN2",
-        "tempC": 54
+        "tempC": 52
       },
       {
         "zone": "thermal_zone15",
         "type": "SEN4",
-        "tempC": 55
+        "tempC": 54
       },
       {
         "zone": "thermal_zone16",
         "type": "SEN5",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone17",
         "type": "TCPU",
-        "tempC": 82
+        "tempC": 78
       },
       {
         "zone": "thermal_zone18",
         "type": "TCPU_PCI",
-        "tempC": 82
+        "tempC": 78
       },
       {
         "zone": "thermal_zone19",
         "type": "SEN6",
-        "tempC": 43
+        "tempC": 42
       },
       {
         "zone": "thermal_zone2",
         "type": "acpitz",
-        "tempC": 58
+        "tempC": 56
       },
       {
         "zone": "thermal_zone20",
         "type": "x86_pkg_temp",
-        "tempC": 81
+        "tempC": 78
       },
       {
         "zone": "thermal_zone21",
@@ -218,7 +218,7 @@
       {
         "zone": "thermal_zone3",
         "type": "acpitz",
-        "tempC": 54
+        "tempC": 52
       },
       {
         "zone": "thermal_zone4",
@@ -228,17 +228,17 @@
       {
         "zone": "thermal_zone5",
         "type": "acpitz",
-        "tempC": 51
+        "tempC": 49
       },
       {
         "zone": "thermal_zone6",
         "type": "acpitz",
-        "tempC": 43
+        "tempC": 42
       },
       {
         "zone": "thermal_zone7",
         "type": "acpitz",
-        "tempC": 39
+        "tempC": 38
       },
       {
         "zone": "thermal_zone8",
@@ -283,133 +283,133 @@
       "targetBinary": "dist/src/core/cli-bin.js",
       "stderrBytes": 0,
       "versionOutput": "1.0.0",
-      "peakVmHwmKiB": 80444,
-      "peakVmRssKiB": 80444,
+      "peakVmHwmKiB": 81052,
+      "peakVmRssKiB": 81052,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 20,
         "discardedWarmup": true,
-        "minMs": 106.8165,
-        "q25Ms": 107.9912,
-        "p50Ms": 108.6441,
-        "q75Ms": 109.3865,
-        "iqrMs": 1.3953,
-        "p95Ms": 112.992,
-        "p99Ms": 117.3331,
-        "maxMs": 118.4184,
-        "meanMs": 109.2015,
-        "stdDevMs": 2.5162,
-        "cvPct": 2.3042,
+        "minMs": 103.532,
+        "q25Ms": 104.4591,
+        "p50Ms": 105.4827,
+        "q75Ms": 106.5417,
+        "iqrMs": 2.0826,
+        "p95Ms": 108.5361,
+        "p99Ms": 113.5387,
+        "maxMs": 114.7894,
+        "meanMs": 105.9554,
+        "stdDevMs": 2.4778,
+        "cvPct": 2.3385,
         "samplesMs": [
-          108.885,
-          107.4007,
-          106.8165,
-          107.4963,
-          108.7563,
-          112.7064,
-          118.4184,
-          109.3238,
-          109.133,
-          108.2922,
-          108.4041,
-          108.5168,
-          109.3396,
-          107.2465,
-          109.5273,
-          109.8189,
-          107.5324,
-          108.532,
-          108.1442,
-          109.7389
+          107.7805,
+          106.0372,
+          106.5849,
+          105.4533,
+          114.7894,
+          105.0289,
+          103.8059,
+          103.532,
+          105.6442,
+          104.4153,
+          105.3955,
+          106.5273,
+          103.8537,
+          104.4737,
+          105.1329,
+          103.6302,
+          105.8676,
+          108.207,
+          105.5121,
+          107.4359
         ]
       }
     },
     "esmImportAndFirst6DialectCompile": {
       "compiledDialects": 6,
-      "peakVmHwmKiB": 81564,
-      "peakVmRssKiB": 81564,
+      "peakVmHwmKiB": 81504,
+      "peakVmRssKiB": 81504,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 20,
         "discardedWarmup": true,
-        "minMs": 117.0267,
-        "q25Ms": 119.4397,
-        "p50Ms": 120.069,
-        "q75Ms": 121.2256,
-        "iqrMs": 1.7859,
-        "p95Ms": 125.0747,
-        "p99Ms": 127.9378,
-        "maxMs": 128.6536,
-        "meanMs": 120.6731,
-        "stdDevMs": 2.6014,
-        "cvPct": 2.1557,
+        "minMs": 115.9732,
+        "q25Ms": 118.1864,
+        "p50Ms": 119.2648,
+        "q75Ms": 121.5891,
+        "iqrMs": 3.4027,
+        "p95Ms": 127.7252,
+        "p99Ms": 129.6466,
+        "maxMs": 130.1269,
+        "meanMs": 120.2876,
+        "stdDevMs": 3.5166,
+        "cvPct": 2.9235,
         "samplesMs": [
-          121.3526,
-          118.1176,
-          119.5548,
-          120.9111,
-          120.0132,
-          120.0045,
-          118.0442,
-          123.2461,
-          120.3734,
-          117.0267,
-          124.8863,
-          120.2345,
-          119.5639,
-          118.971,
-          120.1248,
-          128.6536,
-          122.3518,
-          119.7544,
-          121.1833,
-          119.0944
+          117.2002,
+          115.9732,
+          117.8802,
+          118.0742,
+          116.5631,
+          118.5455,
+          118.2238,
+          118.4122,
+          123.13,
+          121.4717,
+          122.0754,
+          120.1936,
+          119.2848,
+          118.5148,
+          130.1269,
+          119.2449,
+          127.5988,
+          121.0042,
+          121.9413,
+          120.2939
         ]
       }
     },
     "sqliteEngineInit": {
       "engine": "sqlite",
-      "peakVmHwmKiB": 81272,
-      "peakVmRssKiB": 81272,
+      "peakVmHwmKiB": 81900,
+      "peakVmRssKiB": 81900,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 20,
         "discardedWarmup": true,
-        "minMs": 106.6842,
-        "q25Ms": 107.6925,
-        "p50Ms": 108.4047,
-        "q75Ms": 109.9721,
-        "iqrMs": 2.2796,
-        "p95Ms": 110.8857,
-        "p99Ms": 111.8845,
-        "maxMs": 112.1342,
-        "meanMs": 108.8591,
-        "stdDevMs": 1.5028,
-        "cvPct": 1.3805,
+        "minMs": 105.9045,
+        "q25Ms": 108.334,
+        "p50Ms": 109.4626,
+        "q75Ms": 110.6806,
+        "iqrMs": 2.3466,
+        "p95Ms": 111.7243,
+        "p99Ms": 115.2631,
+        "maxMs": 116.1478,
+        "meanMs": 109.6458,
+        "stdDevMs": 2.1215,
+        "cvPct": 1.9349,
         "samplesMs": [
-          106.6842,
-          107.495,
-          107.5878,
-          107.9068,
-          108.4013,
-          107.5097,
-          106.9492,
-          109.6312,
-          109.6515,
-          108.408,
-          110.3522,
-          108.8406,
-          107.7274,
-          110.82,
-          109.8454,
-          108.0018,
-          108.0069,
-          112.1342,
-          110.6955,
-          110.5338
+          105.9045,
+          109.2331,
+          108.44,
+          107.9325,
+          108.1457,
+          109.4184,
+          107.0278,
+          110.3708,
+          108.3968,
+          109.7174,
+          109.1695,
+          108.0367,
+          109.5069,
+          110.2426,
+          111.4915,
+          110.6052,
+          111.2412,
+          110.9805,
+          116.1478,
+          110.9068
         ]
       }
     },
@@ -417,45 +417,45 @@
       "engine": "duckdb",
       "threads": 1,
       "memoryLimit": "256MB",
-      "peakVmHwmKiB": 139556,
-      "peakVmRssKiB": 139556,
+      "peakVmHwmKiB": 139536,
+      "peakVmRssKiB": 139536,
       "measuredBeforeClose": true,
       "latency": {
         "warmupIterations": 5,
         "measuredIterations": 20,
         "discardedWarmup": true,
-        "minMs": 140.6821,
-        "q25Ms": 153.4191,
-        "p50Ms": 155.3564,
-        "q75Ms": 158.2613,
-        "iqrMs": 4.8422,
-        "p95Ms": 163.5485,
-        "p99Ms": 164.6775,
-        "maxMs": 164.9597,
-        "meanMs": 155.2634,
-        "stdDevMs": 5.7979,
-        "cvPct": 3.7342,
+        "minMs": 139.3066,
+        "q25Ms": 143.7011,
+        "p50Ms": 151.6569,
+        "q75Ms": 153.0335,
+        "iqrMs": 9.3324,
+        "p95Ms": 155.812,
+        "p99Ms": 157.702,
+        "maxMs": 158.1745,
+        "meanMs": 149.1128,
+        "stdDevMs": 5.8035,
+        "cvPct": 3.892,
         "samplesMs": [
-          164.9597,
-          140.6821,
-          154.7096,
-          150.8136,
-          155.3755,
-          163.4742,
-          158.1147,
-          157.5774,
-          157.7789,
-          155.4926,
-          153.0373,
-          153.5464,
-          158.7013,
-          151.7602,
-          143.9022,
-          161.1678,
-          153.858,
-          160.3904,
-          155.3373,
-          154.589
+          152.8743,
+          153.511,
+          158.1745,
+          146.0501,
+          144.735,
+          155.6877,
+          140.3349,
+          151.0249,
+          154.1333,
+          139.3066,
+          151.3596,
+          152.3194,
+          155.3051,
+          142.8823,
+          142.5897,
+          152.2575,
+          151.9543,
+          152.4222,
+          143.9741,
+          141.3605
         ]
       }
     }
@@ -475,38 +475,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 585.8659,
-          "q25Ms": 615.8482,
-          "p50Ms": 633.8463,
-          "q75Ms": 658.8239,
-          "iqrMs": 42.9757,
-          "p95Ms": 669.2277,
-          "p99Ms": 675.3057,
-          "maxMs": 676.8252,
-          "meanMs": 634.7627,
-          "stdDevMs": 26.4907,
-          "cvPct": 4.1733,
+          "minMs": 598.2407,
+          "q25Ms": 626.9061,
+          "p50Ms": 664.2843,
+          "q75Ms": 677.3835,
+          "iqrMs": 50.4774,
+          "p95Ms": 688.0073,
+          "p99Ms": 691.8319,
+          "maxMs": 692.788,
+          "meanMs": 654.1569,
+          "stdDevMs": 31.2058,
+          "cvPct": 4.7704,
           "samplesMs": [
-            676.8252,
-            606.4877,
-            632.4229,
-            630.1027,
-            614.6747,
-            616.2394,
-            635.2696,
-            585.8659,
-            659.3632,
-            663.0115,
-            658.6441,
-            638.2457
+            623.627,
+            611.922,
+            665.3259,
+            627.9991,
+            598.2407,
+            692.788,
+            672.5335,
+            675.8276,
+            684.0958,
+            682.0512,
+            663.2426,
+            652.23
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 9466.02,
-          "meanPerSec": 9452.35,
-          "p95PerSec": 8965.56,
-          "p99PerSec": 8884.87
+          "p50PerSec": 9032.28,
+          "meanPerSec": 9172.11,
+          "p95PerSec": 8720.84,
+          "p99PerSec": 8672.63
         }
       },
       "duckdb": {
@@ -519,38 +519,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 602.1384,
-          "q25Ms": 613.3972,
-          "p50Ms": 623.8862,
-          "q75Ms": 634.0313,
-          "iqrMs": 20.6341,
-          "p95Ms": 643.1317,
-          "p99Ms": 645.518,
-          "maxMs": 646.1146,
-          "meanMs": 623.4691,
-          "stdDevMs": 13.7319,
-          "cvPct": 2.2025,
+          "minMs": 618.9578,
+          "q25Ms": 645.712,
+          "p50Ms": 662.7094,
+          "q75Ms": 689.9872,
+          "iqrMs": 44.2752,
+          "p95Ms": 701.0454,
+          "p99Ms": 706.8561,
+          "maxMs": 708.3088,
+          "meanMs": 666.0073,
+          "stdDevMs": 27.2017,
+          "cvPct": 4.0843,
           "samplesMs": [
-            640.6912,
-            602.1384,
-            633.4114,
-            627.001,
-            610.4006,
-            614.7615,
-            622.0147,
-            609.0512,
-            635.8911,
-            625.7577,
-            614.396,
-            646.1146
+            664.6593,
+            618.9578,
+            653.1475,
+            708.3088,
+            695.1027,
+            692.0021,
+            660.7594,
+            642.9675,
+            681.3349,
+            638.9048,
+            646.6268,
+            689.3156
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 9617.14,
-          "meanPerSec": 9623.57,
-          "p95PerSec": 9329.35,
-          "p99PerSec": 9294.86
+          "p50PerSec": 9053.74,
+          "meanPerSec": 9008.91,
+          "p95PerSec": 8558.65,
+          "p99PerSec": 8488.29
         }
       },
       "opensearch_dsl": {
@@ -563,38 +563,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 752.1371,
-          "q25Ms": 772.6877,
-          "p50Ms": 793.8584,
-          "q75Ms": 812.4596,
-          "iqrMs": 39.7719,
-          "p95Ms": 828.2263,
-          "p99Ms": 833.5669,
-          "maxMs": 834.9021,
-          "meanMs": 792.252,
-          "stdDevMs": 26.5647,
-          "cvPct": 3.3531,
+          "minMs": 670.0331,
+          "q25Ms": 692.7476,
+          "p50Ms": 716.8008,
+          "q75Ms": 728.9209,
+          "iqrMs": 36.1733,
+          "p95Ms": 747.7814,
+          "p99Ms": 748.0168,
+          "maxMs": 748.0757,
+          "meanMs": 713.1578,
+          "stdDevMs": 25.5125,
+          "cvPct": 3.5774,
           "samplesMs": [
-            775.7135,
-            763.6104,
-            795.5115,
-            792.2053,
-            801.4419,
-            819.1502,
-            752.1371,
-            761.0598,
-            810.2294,
-            778.2981,
-            834.9021,
-            822.7642
+            692.9238,
+            692.2191,
+            695.4238,
+            725.0678,
+            747.5406,
+            740.48,
+            670.0331,
+            687.6534,
+            724.8751,
+            720.8991,
+            712.7026,
+            748.0757
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 7558.02,
-          "meanPerSec": 7573.35,
-          "p95PerSec": 7244.4,
-          "p99PerSec": 7197.98
+          "p50PerSec": 8370.53,
+          "meanPerSec": 8413.29,
+          "p95PerSec": 8023.74,
+          "p99PerSec": 8021.21
         }
       },
       "splunk_spl": {
@@ -607,38 +607,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 652.106,
-          "q25Ms": 751.1664,
-          "p50Ms": 775.0626,
-          "q75Ms": 787.3621,
-          "iqrMs": 36.1957,
-          "p95Ms": 819.0284,
-          "p99Ms": 821.849,
-          "maxMs": 822.5541,
-          "meanMs": 766.734,
-          "stdDevMs": 44.6085,
-          "cvPct": 5.818,
+          "minMs": 592.6395,
+          "q25Ms": 634.8127,
+          "p50Ms": 637.5368,
+          "q75Ms": 662.8007,
+          "iqrMs": 27.988,
+          "p95Ms": 691.2337,
+          "p99Ms": 711.8055,
+          "maxMs": 716.9485,
+          "meanMs": 644.7208,
+          "stdDevMs": 32.0327,
+          "cvPct": 4.9685,
           "samplesMs": [
-            765.0759,
-            777.3077,
-            750.8666,
-            733.048,
-            822.5541,
-            783.567,
-            773.479,
-            816.1438,
-            798.7473,
-            776.6462,
-            751.2664,
-            652.106
+            635.3482,
+            641.2999,
+            606.3098,
+            592.6395,
+            660.9186,
+            633.2061,
+            638.3159,
+            716.9485,
+            668.447,
+            636.7578,
+            670.1943,
+            636.2636
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 7741.31,
-          "meanPerSec": 7825.4,
-          "p95PerSec": 7325.75,
-          "p99PerSec": 7300.61
+          "p50PerSec": 9411.22,
+          "meanPerSec": 9306.35,
+          "p95PerSec": 8680.13,
+          "p99PerSec": 8429.27
         }
       },
       "sentinel_kql": {
@@ -651,38 +651,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 611.5287,
-          "q25Ms": 643.121,
-          "p50Ms": 647.8576,
-          "q75Ms": 661.0758,
-          "iqrMs": 17.9548,
-          "p95Ms": 679.3971,
-          "p99Ms": 688.0389,
-          "maxMs": 690.1993,
-          "meanMs": 649.7427,
-          "stdDevMs": 20.357,
-          "cvPct": 3.1331,
+          "minMs": 642.6911,
+          "q25Ms": 653.8061,
+          "p50Ms": 687.9013,
+          "q75Ms": 711.7944,
+          "iqrMs": 57.9883,
+          "p95Ms": 719.7759,
+          "p99Ms": 723.8654,
+          "maxMs": 724.8878,
+          "meanMs": 684.5974,
+          "stdDevMs": 29.0575,
+          "cvPct": 4.2445,
           "samplesMs": [
-            633.7625,
-            670.559,
-            646.2405,
-            660.398,
-            628.4969,
-            646.8645,
-            663.1094,
-            650.0384,
-            647.0208,
-            648.6945,
-            611.5287,
-            690.1993
+            675.5832,
+            684.2321,
+            654.3397,
+            652.2054,
+            699.5628,
+            711.7336,
+            715.5935,
+            724.8878,
+            711.9766,
+            691.5705,
+            650.7921,
+            642.6911
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 9261.29,
-          "meanPerSec": 9234.42,
-          "p95PerSec": 8831.36,
-          "p99PerSec": 8720.44
+          "p50PerSec": 8722.18,
+          "meanPerSec": 8764.28,
+          "p95PerSec": 8335.93,
+          "p99PerSec": 8288.83
         }
       },
       "qradar_aql": {
@@ -695,38 +695,38 @@
           "warmupIterations": 6,
           "measuredIterations": 12,
           "discardedWarmup": true,
-          "minMs": 649.6436,
-          "q25Ms": 672.5239,
-          "p50Ms": 680.8006,
-          "q75Ms": 688.6539,
-          "iqrMs": 16.13,
-          "p95Ms": 720.9671,
-          "p99Ms": 723.0126,
-          "maxMs": 723.524,
-          "meanMs": 682.9203,
-          "stdDevMs": 21.2948,
-          "cvPct": 3.1182,
+          "minMs": 622.6798,
+          "q25Ms": 641.029,
+          "p50Ms": 648.6588,
+          "q75Ms": 659.9402,
+          "iqrMs": 18.9112,
+          "p95Ms": 687.1374,
+          "p99Ms": 706.991,
+          "maxMs": 711.9544,
+          "meanMs": 652.3443,
+          "stdDevMs": 22.4628,
+          "cvPct": 3.4434,
           "samplesMs": [
-            675.4748,
-            663.671,
-            723.524,
-            684.0127,
-            676.0169,
-            690.5524,
-            688.0211,
-            649.6436,
-            680.8848,
-            663.6502,
-            680.7164,
-            718.8751
+            649.6895,
+            622.6798,
+            666.8326,
+            643.432,
+            633.5406,
+            641.7468,
+            638.8756,
+            647.6281,
+            659.1277,
+            650.2463,
+            662.3777,
+            711.9544
           ]
         },
         "throughput": {
           "unitCount": 6000,
-          "p50PerSec": 8813.15,
-          "meanPerSec": 8785.8,
-          "p95PerSec": 8322.16,
-          "p99PerSec": 8298.61
+          "p50PerSec": 9249.86,
+          "meanPerSec": 9197.6,
+          "p95PerSec": 8731.88,
+          "p99PerSec": 8486.67
         }
       }
     },
@@ -736,38 +736,38 @@
         "warmupIterations": 6,
         "measuredIterations": 12,
         "discardedWarmup": true,
-        "minMs": 3872.3345,
-        "q25Ms": 3997.9507,
-        "p50Ms": 4093.5872,
-        "q75Ms": 4145.2259,
-        "iqrMs": 147.2752,
-        "p95Ms": 4239.3477,
-        "p99Ms": 4287.0567,
-        "maxMs": 4298.984,
-        "meanMs": 4080.6852,
-        "stdDevMs": 116.7785,
-        "cvPct": 2.8617,
+        "minMs": 3883.2622,
+        "q25Ms": 3946.6913,
+        "p50Ms": 3981.2046,
+        "q75Ms": 3998.042,
+        "iqrMs": 51.3507,
+        "p95Ms": 4123.0439,
+        "p99Ms": 4204.0989,
+        "maxMs": 4224.3626,
+        "meanMs": 3989.3615,
+        "stdDevMs": 83.8956,
+        "cvPct": 2.103,
         "samplesMs": [
-          4142.4977,
-          4190.5543,
-          4126.1131,
-          4153.4105,
-          3964.8204,
-          4096.6785,
-          4008.9941,
-          4298.984,
-          4071.9104,
-          4090.4958,
-          3951.4295,
-          3872.3345
+          4040.1467,
+          3940.8634,
+          4224.3626,
+          3883.2622,
+          3998.9335,
+          3940.1078,
+          3986.7877,
+          3981.9151,
+          3949.0864,
+          3997.7448,
+          3948.6339,
+          3980.4941
         ]
       },
       "throughput": {
         "unitCount": 36000,
-        "p50PerSec": 8794.24,
-        "meanPerSec": 8822.05,
-        "p95PerSec": 8491.87,
-        "p99PerSec": 8397.37
+        "p50PerSec": 9042.49,
+        "meanPerSec": 9024,
+        "p95PerSec": 8731.41,
+        "p99PerSec": 8563.07
       }
     }
   }
