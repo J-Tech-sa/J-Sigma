@@ -450,7 +450,7 @@ jobs:
           const workspaceYaml = [
             'packages:',
             '  - "."',
-            'nodeLinker: isolated',
+            'nodeLinker: hoisted',
             'blockExoticSubdeps: true',
             'minimumReleaseAge: 0',
             '',
@@ -473,7 +473,7 @@ jobs:
           EOF
 
           pnpm --dir "$STAGE_DIR" install --prod --frozen-lockfile --offline --ignore-scripts --store-dir "$STORE_DIR"
-          rm -f "$STAGE_DIR/pnpm-workspace.yaml" "$STAGE_DIR/.npmrc" "$STAGE_DIR/pnpm-lock.yaml"
+          rm -f "$STAGE_DIR/pnpm-workspace.yaml" "$STAGE_DIR/.npmrc"
 
           STAGE_DIR="$STAGE_DIR" node --input-type=module - <<'EOF'
           import assert from 'node:assert/strict';
@@ -481,6 +481,9 @@ jobs:
           import path from 'node:path';
 
           const nm = path.join(process.env.STAGE_DIR, 'node_modules');
+          for (const reqPkg of ['yaml/package.json', 'zod/package.json', '@duckdb/node-api/package.json']) {
+            assert.equal(fs.existsSync(path.join(nm, reqPkg)), true, `Missing ${reqPkg} in hoisted SBOM stage`);
+          }
           assert.equal(fs.existsSync(path.join(nm, 'typescript')), false, 'Unexpected typescript in SBOM stage');
           assert.equal(fs.existsSync(path.join(nm, '@types', 'node')), false, 'Unexpected @types/node in SBOM stage');
           assert.equal(fs.existsSync(path.join(nm, 'undici-types')), false, 'Unexpected undici-types in SBOM stage');
