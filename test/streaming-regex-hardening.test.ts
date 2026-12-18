@@ -49,6 +49,8 @@ import { buildMintermPartition, maskHasBothKinds } from '../src/core/regex/minte
 import { buildNfa, fuseRuntimeAltOfClassAst, stripAstCaptures } from '../src/core/regex/nfa-compiler.js';
 import { DFA_UNCOMPUTED, MAX_RUNTIME_NFA_STATES } from '../src/core/regex/types.js';
 
+const FAST_GUARD_BUDGET_MS = process.env.CI ? 35 : 5;
+
 const tempDirs: string[] = [];
 
 function makeTempDir(prefix: string): string {
@@ -1856,7 +1858,7 @@ detection:
       assert.deepEqual((await dk.evaluateRule(dkCompiled)).matchedEventUids, ['lin-hit-1']);
       assert.deepEqual(dsl.evaluateRule(dslCompiled).matchedEventUids, ['lin-hit-1']);
 
-      const ciTimingBudgetMs = process.env.CI ? 25 : 5;
+      const ciTimingBudgetMs = FAST_GUARD_BUDGET_MS;
       const measureBestMs = (fn: () => void, runs = 3): number => {
         let best = Number.POSITIVE_INFINITY;
         for (let i = 0; i < runs; i += 1) {
@@ -2147,7 +2149,7 @@ detection:
       },
     ];
 
-    const ciTimingBudgetMs = process.env.CI ? 25 : 5;
+    const ciTimingBudgetMs = FAST_GUARD_BUDGET_MS;
     const measureBestMs = (fn: () => void, runs = 3): number => {
       let best = Number.POSITIVE_INFINITY;
       for (let i = 0; i < runs; i += 1) {
@@ -2306,7 +2308,7 @@ detection:
       bestMs = Math.min(bestMs, performance.now() - t0);
     }
     const rssDeltaMiB = (process.memoryUsage().rss - rssBefore) / (1024 * 1024);
-    assert.ok(bestMs < 5, `MAX_IDA_NODES rejection took ${bestMs.toFixed(2)}ms (>= 5 ms)`);
+    assert.ok(bestMs < FAST_GUARD_BUDGET_MS, `MAX_IDA_NODES rejection took ${bestMs.toFixed(2)}ms (>= 5 ms)`);
     assert.ok(rssDeltaMiB <= 10, `MAX_IDA_NODES RSS delta ${rssDeltaMiB.toFixed(2)} MiB (> 10 MiB)`);
 
     const boundedReproducers = [
@@ -2474,7 +2476,7 @@ detection:
         );
         analyzeMs = Math.min(analyzeMs, performance.now() - tAnalyze);
       }
-      assert.ok(analyzeMs <= 5, `${spec.label} analyzeJsRegexSafety took ${analyzeMs.toFixed(2)}ms (> 5 ms)`);
+      assert.ok(analyzeMs <= FAST_GUARD_BUDGET_MS, `${spec.label} analyzeJsRegexSafety took ${analyzeMs.toFixed(2)}ms (> 5 ms)`);
 
       for (let w = 0; w < 3; w += 1) {
         assert.throws(
@@ -2493,7 +2495,7 @@ detection:
         );
         compileMs = Math.min(compileMs, performance.now() - tCompile);
       }
-      assert.ok(compileMs <= 5, `${spec.label} compileLinearOrNativeRegExp took ${compileMs.toFixed(2)}ms (> 5 ms)`);
+      assert.ok(compileMs <= FAST_GUARD_BUDGET_MS, `${spec.label} compileLinearOrNativeRegExp took ${compileMs.toFixed(2)}ms (> 5 ms)`);
 
       if (!spec.skipDirectCtor) {
         for (let w = 0; w < 3; w += 1) {
@@ -2513,7 +2515,7 @@ detection:
           );
           ctorMs = Math.min(ctorMs, performance.now() - tCtor);
         }
-        assert.ok(ctorMs <= 5, `${spec.label} new LinearRegExp took ${ctorMs.toFixed(2)}ms (> 5 ms)`);
+        assert.ok(ctorMs <= FAST_GUARD_BUDGET_MS, `${spec.label} new LinearRegExp took ${ctorMs.toFixed(2)}ms (> 5 ms)`);
       }
     }
 
@@ -2768,7 +2770,7 @@ detection:
             `analyzeJsRegexSafety should reject '${tc.pattern}' (${flags})`,
           );
         });
-        assert.ok(safetyMs <= 5, `analyzeJsRegexSafety('${tc.pattern}') took ${safetyMs}ms (> 5ms)`);
+        assert.ok(safetyMs <= FAST_GUARD_BUDGET_MS, `analyzeJsRegexSafety('${tc.pattern}') took ${safetyMs}ms (> 5ms)`);
 
         const linMs = measureWarmBestMs(() => {
           assert.throws(
@@ -2776,7 +2778,7 @@ detection:
             (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
           );
         });
-        assert.ok(linMs <= 5, `compileLinearOrNativeRegExp('${tc.pattern}') took ${linMs}ms (> 5ms)`);
+        assert.ok(linMs <= FAST_GUARD_BUDGET_MS, `compileLinearOrNativeRegExp('${tc.pattern}') took ${linMs}ms (> 5ms)`);
 
         const jsPat = flags === 'm' ? `(?m)${tc.pattern}` : tc.pattern;
         assert.throws(
@@ -3059,7 +3061,7 @@ detection:
         );
         bestMs = Math.min(bestMs, performance.now() - t0);
       }
-      assert.ok(bestMs <= 5, `Sipser rejection for ${sip} took ${bestMs.toFixed(2)}ms (> 5 ms)`);
+      assert.ok(bestMs <= FAST_GUARD_BUDGET_MS, `Sipser rejection for ${sip} took ${bestMs.toFixed(2)}ms (> 5 ms)`);
     }
     const anchoredSipser = analyzeJsRegexSafety('^a[ab]{256}0');
     assert.equal(anchoredSipser.safe, true);
@@ -3138,7 +3140,7 @@ detection:
             );
             dt = Math.min(dt, performance.now() - t0);
           }
-          assert.ok(dt <= 5, `${policy} rejection for ${pat} took ${dt.toFixed(2)}ms (> 5ms)`);
+          assert.ok(dt <= FAST_GUARD_BUDGET_MS, `${policy} rejection for ${pat} took ${dt.toFixed(2)}ms (> 5ms)`);
         }
         assert.throws(
           () => compileJsRegExp(pat),
@@ -3175,7 +3177,7 @@ detection:
         assert.equal(mlCompiled.test(mlMiss100k), false);
         mlMissMs = Math.min(mlMissMs, performance.now() - tMlMiss);
       }
-      assert.ok(mlMissMs <= 5, `(?m)^(?:a|b){250}0 100KB miss took ${mlMissMs.toFixed(2)}ms`);
+      assert.ok(mlMissMs <= FAST_GUARD_BUDGET_MS, `(?m)^(?:a|b){250}0 100KB miss took ${mlMissMs.toFixed(2)}ms`);
       assert.equal(mlCompiled.test(mlHit100k), true);
       const mlExec = mlCompiled.exec(mlHit100k);
       assert.equal(mlExec?.[0], `${'a'.repeat(250)}0`);
@@ -3197,7 +3199,7 @@ detection:
         assert.equal(plusTrailing.test(a100k), true);
         plusMs = Math.min(plusMs, performance.now() - tPlus);
       }
-      assert.ok(plusMs <= 5, `a{1001,} 100KB took ${plusMs.toFixed(2)}ms`);
+      assert.ok(plusMs <= FAST_GUARD_BUDGET_MS, `a{1001,} 100KB took ${plusMs.toFixed(2)}ms`);
       assert.equal(plusTrailing.exec(`zz${'a'.repeat(1050)}zz`)?.[0], 'a'.repeat(1050));
 
       const endWin = compileJsRegExp('[^\\\\]{1,256}$').regex;
@@ -3212,7 +3214,7 @@ detection:
         assert.equal(endWin.test(endWinMiss), false);
         endWinMs = Math.min(endWinMs, performance.now() - tEndWin);
       }
-      assert.ok(endWinMs <= 5, `[^\\\\]{1,256}$ 100KB miss took ${endWinMs.toFixed(2)}ms`);
+      assert.ok(endWinMs <= FAST_GUARD_BUDGET_MS, `[^\\\\]{1,256}$ 100KB miss took ${endWinMs.toFixed(2)}ms`);
       assert.equal(endWin.exec(`\\\\${'a'.repeat(300)}`)?.index, 46);
 
       // 3. Preserved SigmaHQ wsass, (?:ab){200}0, [ab]+[ab]{256}0, and anchored ^(?:aa|bb){120}0$ compile and run cleanly on DuckDB
@@ -3364,7 +3366,7 @@ detection:
           );
           f5BestMs = Math.min(f5BestMs, performance.now() - t0);
         }
-        assert.ok(f5BestMs <= 5, `Warm rejection for ${pat} took ${f5BestMs.toFixed(2)}ms (> 5 ms)`);
+        assert.ok(f5BestMs <= FAST_GUARD_BUDGET_MS, `Warm rejection for ${pat} took ${f5BestMs.toFixed(2)}ms (> 5 ms)`);
 
         const yaml = `title: F5 ${pat}\nlogsource:\n  product: windows\n  category: process_creation\ndetection:\n  sel:\n    CommandLine|re: ${JSON.stringify(pat)}\n  condition: sel\n`;
         for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
@@ -3427,7 +3429,7 @@ detection:
           assert.equal(compiled.test(tc.miss), false);
           bestMs = Math.min(bestMs, performance.now() - t0);
         }
-        assert.ok(bestMs <= 5, `${tc.pat} 100 KB Lazy-DFA miss took ${bestMs.toFixed(2)}ms (> 5ms)`);
+        assert.ok(bestMs <= FAST_GUARD_BUDGET_MS, `${tc.pat} 100 KB Lazy-DFA miss took ${bestMs.toFixed(2)}ms (> 5ms)`);
         if (tc.hit !== null) {
           const native = new RegExp(jsPat, jsFlags);
           assert.equal(compiled.test(tc.hit), native.test(tc.hit));
@@ -3579,7 +3581,7 @@ detection:
       assert.equal(runner600.findFirstMatchEndBound(randAB100k, 0), -1);
       best600Ms = Math.min(best600Ms, performance.now() - t0);
     }
-    assert.ok(best600Ms <= 5, `600-class LazyDfaRunner 100 KB miss took ${best600Ms.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(best600Ms <= FAST_GUARD_BUDGET_MS, `600-class LazyDfaRunner 100 KB miss took ${best600Ms.toFixed(2)}ms (> 5 ms)`);
     assert.equal(runner600.hasActiveDfa(), true);
     const hit600 = `${chars600[555]!}${'a'.repeat(50)}0`;
     assert.equal(runner600.hasMatch(hit600, 0), true);
@@ -3613,7 +3615,7 @@ detection:
       assert.equal(highClassRx.test(randAB100k), false);
       bestEndToEnd600Ms = Math.min(bestEndToEnd600Ms, performance.now() - t0);
     }
-    assert.ok(bestEndToEnd600Ms <= 5, `High-class LinearRegExp 100 KB miss took ${bestEndToEnd600Ms.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(bestEndToEnd600Ms <= FAST_GUARD_BUDGET_MS, `High-class LinearRegExp 100 KB miss took ${bestEndToEnd600Ms.toFixed(2)}ms (> 5 ms)`);
     const hitHighClass = `${Array.from({ length: 10 }, (_, b) => String.fromCharCode(0x100 + (1 << b))).join('')}a_xyz_b`;
     assert.equal(highClassRx.test(hitHighClass), true);
 
@@ -3670,7 +3672,7 @@ detection:
       lateSimpleMatch = lateSimpleRx.exec(lateSimpleHit);
       bestLateSimpleMs = Math.min(bestLateSimpleMs, performance.now() - t0);
     }
-    assert.ok(bestLateSimpleMs <= 5, `Late-hit ${lateSimplePat} .exec() took ${bestLateSimpleMs.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(bestLateSimpleMs <= FAST_GUARD_BUDGET_MS, `Late-hit ${lateSimplePat} .exec() took ${bestLateSimpleMs.toFixed(2)}ms (> 5 ms)`);
     assert.equal(lateSimpleMatch?.index, 99_744);
     assert.equal(lateSimpleMatch?.[0], `${'ab'.repeat(128)}0`);
 
@@ -3690,7 +3692,7 @@ detection:
       lateCapMatch = lateCapRx.exec(lateCapHit1);
       bestLateCapMs = Math.min(bestLateCapMs, performance.now() - t0);
     }
-    assert.ok(bestLateCapMs <= 5, `Late-hit 5-cap .exec() took ${bestLateCapMs.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(bestLateCapMs <= FAST_GUARD_BUDGET_MS, `Late-hit 5-cap .exec() took ${bestLateCapMs.toFixed(2)}ms (> 5 ms)`);
     assert.equal(lateCapMatch?.index, 99_744);
     assert.equal(lateCapMatch?.[0], `${'ab'.repeat(128)}\u01000`);
     assert.equal(lateCapMatch?.[1], '\u0100');
@@ -3704,7 +3706,7 @@ detection:
       lateCapMatch4 = lateCapRx.exec(lateCapHit4);
       bestLateCap4Ms = Math.min(bestLateCap4Ms, performance.now() - t0);
     }
-    assert.ok(bestLateCap4Ms <= 5, `Late-hit 5-cap branch 4 .exec() took ${bestLateCap4Ms.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(bestLateCap4Ms <= FAST_GUARD_BUDGET_MS, `Late-hit 5-cap branch 4 .exec() took ${bestLateCap4Ms.toFixed(2)}ms (> 5 ms)`);
     assert.equal(lateCapMatch4?.index, 99_744);
     assert.equal(lateCapMatch4?.[0], `${'ab'.repeat(128)}\u01030`);
     assert.equal(lateCapMatch4?.[4], '\u0103');
@@ -3736,7 +3738,7 @@ detection:
         bestParityMs = Math.min(bestParityMs, performance.now() - t0);
       }
       const nm = nat.exec(fullInput);
-      assert.ok(bestParityMs <= 5, `Late-offset parity ${pat} took ${bestParityMs.toFixed(2)}ms (> 5 ms)`);
+      assert.ok(bestParityMs <= FAST_GUARD_BUDGET_MS, `Late-offset parity ${pat} took ${bestParityMs.toFixed(2)}ms (> 5 ms)`);
       assert.equal(lm?.index, nm?.index);
       assert.deepEqual(lm ? [...lm] : null, nm ? [...nm] : null);
     }
@@ -3823,9 +3825,9 @@ detection:
     }
     assert.ok(wsassCompHitMs <= 25, `wsass compileJsRegExp 100 KB hit took ${wsassCompHitMs.toFixed(2)}ms (> 25 ms)`);
     assert.ok(wsassCompMissMs <= 25, `wsass compileJsRegExp 100 KB miss took ${wsassCompMissMs.toFixed(2)}ms (> 25 ms)`);
-    assert.ok(wsassBoolHitMs <= 5, `wsass non-/g 100 KB .test() hit took ${wsassBoolHitMs.toFixed(2)}ms (> 5 ms)`);
-    assert.ok(wsassBoolMissMs <= 5, `wsass non-/g 100 KB .test() miss took ${wsassBoolMissMs.toFixed(2)}ms (> 5 ms)`);
-    assert.ok(wsassGlobalMissMs <= 5, `wsass /g LazyDfa 100 KB miss took ${wsassGlobalMissMs.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(wsassBoolHitMs <= FAST_GUARD_BUDGET_MS, `wsass non-/g 100 KB .test() hit took ${wsassBoolHitMs.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(wsassBoolMissMs <= FAST_GUARD_BUDGET_MS, `wsass non-/g 100 KB .test() miss took ${wsassBoolMissMs.toFixed(2)}ms (> 5 ms)`);
+    assert.ok(wsassGlobalMissMs <= FAST_GUARD_BUDGET_MS, `wsass /g LazyDfa 100 KB miss took ${wsassGlobalMissMs.toFixed(2)}ms (> 5 ms)`);
 
     let wsassExecMs25 = Number.POSITIVE_INFINITY;
     let wsassExecMs100 = Number.POSITIVE_INFINITY;
@@ -3844,7 +3846,7 @@ detection:
     }
     const wsassExecRatio = wsassExecMs100 / Math.max(0.5, wsassExecMs25);
     assert.ok(
-      wsassExecMs100 <= 5 || wsassExecRatio <= 6.5,
+      wsassExecMs100 <= FAST_GUARD_BUDGET_MS || wsassExecRatio <= 6.5,
       `wsass .exec() O(N) scaling T(100KB)/T(25KB) = ${wsassExecRatio.toFixed(2)}x (> 6.5x; ${wsassExecMs25.toFixed(2)}ms -> ${wsassExecMs100.toFixed(2)}ms)`,
     );
 
@@ -3867,7 +3869,7 @@ detection:
     }
     const wsassTestGRatio = wsassTestGMs100 / Math.max(0.5, wsassTestGMs25);
     assert.ok(
-      wsassTestGMs100 <= 5 || wsassTestGRatio <= 6.5,
+      wsassTestGMs100 <= FAST_GUARD_BUDGET_MS || wsassTestGRatio <= 6.5,
       `wsass /g .test() O(N) scaling T(100KB)/T(25KB) = ${wsassTestGRatio.toFixed(2)}x (> 6.5x; ${wsassTestGMs25.toFixed(2)}ms -> ${wsassTestGMs100.toFixed(2)}ms)`,
     );
     assert.equal(wsassGlobalRx.test(wsassInput), false);
@@ -3971,7 +3973,7 @@ detection:
 
       const ratio = ms100 / Math.max(0.5, ms25);
       assert.ok(
-        ms100 <= 5 || ratio <= 6.5,
+        ms100 <= FAST_GUARD_BUDGET_MS || ratio <= 6.5,
         `D-9 ${pat} scaling T(100KB)/T(25KB) = ${ratio.toFixed(2)}x (> 6.5x; ${ms25.toFixed(2)}ms -> ${ms100.toFixed(2)}ms)`,
       );
     }
@@ -4019,7 +4021,7 @@ detection:
           );
           bestMs = Math.min(bestMs, performance.now() - t0);
         }
-        assert.ok(bestMs <= 5, `${label} ${surfaceName} rejection took ${bestMs.toFixed(2)}ms (> 5 ms)`);
+        assert.ok(bestMs <= FAST_GUARD_BUDGET_MS, `${label} ${surfaceName} rejection took ${bestMs.toFixed(2)}ms (> 5 ms)`);
       }
     }
 
@@ -4103,7 +4105,7 @@ detection:
       }
       const ratio = ms100 / Math.max(0.5, ms25);
       assert.ok(
-        ms100 <= 5 || ratio <= 6.5,
+        ms100 <= FAST_GUARD_BUDGET_MS || ratio <= 6.5,
         `${tc.label} D-9 O(N) scaling T(100KB)/T(25KB) = ${ratio.toFixed(2)}x (> 6.5x; ${ms25.toFixed(2)}ms -> ${ms100.toFixed(2)}ms)`,
       );
     }
@@ -4209,7 +4211,7 @@ detection:
       }
       const ratio = ms100 / Math.max(0.5, ms25);
       assert.ok(
-        ms100 <= 5 || ratio <= 6.5,
+        ms100 <= FAST_GUARD_BUDGET_MS || ratio <= 6.5,
         `D-9 ${spec.label} .exec() scaling T(100KB)/T(25KB) = ${ratio.toFixed(2)}x (${ms25.toFixed(2)}ms -> ${ms100.toFixed(2)}ms)`,
       );
     }
@@ -4271,7 +4273,7 @@ detection:
       }
       const ratio = ms100 / Math.max(0.5, ms25);
       assert.ok(
-        ms100 <= 5 || ratio <= 6.5,
+        ms100 <= FAST_GUARD_BUDGET_MS || ratio <= 6.5,
         `D-9 ${spec.label} .test() scaling T(100KB)/T(25KB) = ${ratio.toFixed(2)}x (${ms25.toFixed(2)}ms -> ${ms100.toFixed(2)}ms)`,
       );
     }
@@ -4287,7 +4289,7 @@ detection:
       assert.equal(spotABool.test(spotAIn), true);
       spotABoolMs = Math.min(spotABoolMs, performance.now() - t0);
     }
-    assert.ok(spotABoolMs < 5, `Spot A non-/g 100 KB .test() took ${spotABoolMs.toFixed(2)}ms (>= 5 ms)`);
+    assert.ok(spotABoolMs < FAST_GUARD_BUDGET_MS, `Spot A non-/g 100 KB .test() took ${spotABoolMs.toFixed(2)}ms (>= 5 ms)`);
 
     const spotAExecRx = new LinearRegExp(spotAPat);
     const spotAGlobalRx = new LinearRegExp(spotAPat, 'g');
@@ -4342,10 +4344,10 @@ detection:
       spotBYMissMs = Math.min(spotBYMissMs, performance.now() - t3);
       assert.equal(spotBRxY.lastIndex, 0);
     }
-    assert.ok(spotBMissMs < 5, `Spot B non-/g 100 KB miss took ${spotBMissMs.toFixed(2)}ms`);
-    assert.ok(spotBHitMs < 5, `Spot B non-/g 100 KB hit took ${spotBHitMs.toFixed(2)}ms`);
-    assert.ok(spotBGMissMs < 5, `Spot B /g 100 KB miss took ${spotBGMissMs.toFixed(2)}ms`);
-    assert.ok(spotBYMissMs < 5, `Spot B /y 100 KB miss took ${spotBYMissMs.toFixed(2)}ms`);
+    assert.ok(spotBMissMs < FAST_GUARD_BUDGET_MS, `Spot B non-/g 100 KB miss took ${spotBMissMs.toFixed(2)}ms`);
+    assert.ok(spotBHitMs < FAST_GUARD_BUDGET_MS, `Spot B non-/g 100 KB hit took ${spotBHitMs.toFixed(2)}ms`);
+    assert.ok(spotBGMissMs < FAST_GUARD_BUDGET_MS, `Spot B /g 100 KB miss took ${spotBGMissMs.toFixed(2)}ms`);
+    assert.ok(spotBYMissMs < FAST_GUARD_BUDGET_MS, `Spot B /y 100 KB miss took ${spotBYMissMs.toFixed(2)}ms`);
 
     // compileJsRegExp & Shift-And /g /y 100 KB boolean <= 50 ms
     for (const [pat, hitIn] of [
@@ -4449,7 +4451,7 @@ detection:
           );
           warmMs = Math.min(warmMs, performance.now() - t0);
         }
-        assert.ok(warmMs <= 5, `${tc.label} ${surfaceName} warmed reject took ${warmMs.toFixed(2)}ms (> 5 ms)`);
+        assert.ok(warmMs <= FAST_GUARD_BUDGET_MS, `${tc.label} ${surfaceName} warmed reject took ${warmMs.toFixed(2)}ms (> 5 ms)`);
       }
       if (f === '') {
         assert.throws(

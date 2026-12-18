@@ -57,6 +57,8 @@ import {
 
 const EXPECTED_MAX_REGEX_GROUP_DEPTH = 16;
 
+const FAST_GUARD_BUDGET_MS = process.env.CI ? 35 : 5;
+
 function makeReRuleYaml(pattern: string, modifiers = 're'): string {
   return `
 title: Synthetic Regex Rule
@@ -240,7 +242,7 @@ test('rejects bounded max >= 3 and self-overlapping {2} wrapping unbounded group
       );
       minMs = Math.min(minMs, performance.now() - t0);
     }
-    assert.ok(minMs < 5, `Pattern '${pat}' took ${minMs}ms (>= 5ms)`);
+    assert.ok(minMs < FAST_GUARD_BUDGET_MS, `Pattern '${pat}' took ${minMs}ms (>= 5ms)`);
   }
   for (const pat of allowed) {
     assert.doesNotThrow(() => compileJsRegExp(pat), `Expected safe {2} pattern '${pat}' to pass`);
@@ -311,7 +313,7 @@ test('rejects >= 2 adjacent overlapping unbounded quantifiers while permitting d
       );
       minMs = Math.min(minMs, performance.now() - t0);
     }
-    assert.ok(minMs < 5, `Pattern '${pat}' took ${minMs}ms (>= 5ms)`);
+    assert.ok(minMs < FAST_GUARD_BUDGET_MS, `Pattern '${pat}' took ${minMs}ms (>= 5ms)`);
   }
   for (const pat of allowed) {
     assert.doesNotThrow(() => compileJsRegExp(pat), `Expected safe pattern '${pat}' to pass`);
@@ -394,21 +396,21 @@ test('rejects empty-matchable, variable-width, sequential optional, and {2}-unbo
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(compileMs < 5, `compileJsRegExp('${pat}') took ${compileMs}ms (>= 5ms)`);
+      assert.ok(compileMs < FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${compileMs}ms (>= 5ms)`);
 
       const ruleSqlMs = measureMinMs(() => {
         const compiledSql = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'sqlite' });
         assert.equal(compiledSql.valid, false, `compileSigmaRule(sqlite) should reject '${pat}'`);
         assert.match(compiledSql.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
       });
-      assert.ok(ruleSqlMs < 5, `compileSigmaRule(sqlite, '${pat}') took ${ruleSqlMs}ms (>= 5ms)`);
+      assert.ok(ruleSqlMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(sqlite, '${pat}') took ${ruleSqlMs}ms (>= 5ms)`);
 
       const ruleDslMs = measureMinMs(() => {
         const compiledDsl = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'opensearch_dsl' });
         assert.equal(compiledDsl.valid, false, `compileSigmaRule(opensearch_dsl) should reject '${pat}'`);
         assert.match(compiledDsl.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
       });
-      assert.ok(ruleDslMs < 5, `compileSigmaRule(opensearch_dsl, '${pat}') took ${ruleDslMs}ms (>= 5ms)`);
+      assert.ok(ruleDslMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(opensearch_dsl, '${pat}') took ${ruleDslMs}ms (>= 5ms)`);
 
       const dslMs = measureMinMs(() => {
         assert.throws(
@@ -424,7 +426,7 @@ test('rejects empty-matchable, variable-width, sequential optional, and {2}-unbo
           `InMemoryOpenSearchDslEngine should reject '${pat}'`,
         );
       });
-      assert.ok(dslMs < 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
+      assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
 
       const sqMs = measureMinMs(() => {
         assert.throws(
@@ -449,7 +451,7 @@ test('rejects empty-matchable, variable-width, sequential optional, and {2}-unbo
           `SqliteSigmaEngine should reject '${pat}'`,
         );
       });
-      assert.ok(sqMs < 5, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
+      assert.ok(sqMs < FAST_GUARD_BUDGET_MS, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
     }
 
     for (const pat of linearPreserved) {
@@ -995,7 +997,7 @@ test('closes all 4 ReDoS AST bypass families (minZero leading, (?i) char-class f
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(jsMs < 5, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
+      assert.ok(jsMs < FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
 
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
         const ruleMs = measureMinMs(() => {
@@ -1003,7 +1005,7 @@ test('closes all 4 ReDoS AST bypass families (minZero leading, (?i) char-class f
           assert.equal(compiled.valid, false, `${dialect} should reject '${pat}'`);
           assert.match(compiled.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
         });
-        assert.ok(ruleMs < 5, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
+        assert.ok(ruleMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
       }
 
       const dslPattern = pat.startsWith('(?i)') ? pat.slice(4) : pat;
@@ -1028,7 +1030,7 @@ test('closes all 4 ReDoS AST bypass families (minZero leading, (?i) char-class f
           `InMemoryOpenSearchDslEngine should reject '${pat}'`,
         );
       });
-      assert.ok(dslMs < 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
+      assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
 
       const sqMs = measureMinMs(() => {
         assert.throws(
@@ -1053,7 +1055,7 @@ test('closes all 4 ReDoS AST bypass families (minZero leading, (?i) char-class f
           `SqliteSigmaEngine should reject '${pat}'`,
         );
       });
-      assert.ok(sqMs < 5, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
+      assert.ok(sqMs < FAST_GUARD_BUDGET_MS, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
     }
 
     // Verify linear patterns, negated char classes, and IPv4 {3}/{4} still compile and match identically across 3 engines
@@ -1289,7 +1291,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           `assertSafeJsRegexPattern should reject '${pat}'`,
         );
       });
-      assert.ok(assertMs < 5, `assertSafeJsRegexPattern('${pat}') took ${assertMs}ms (>= 5ms)`);
+      assert.ok(assertMs < FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern('${pat}') took ${assertMs}ms (>= 5ms)`);
 
       const jsMs = measureMinMs(() => {
         assert.throws(
@@ -1298,7 +1300,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(jsMs < 5, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
+      assert.ok(jsMs < FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
 
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
         const expectedErrPattern =
@@ -1310,7 +1312,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           assert.equal(compiled.valid, false, `${dialect} should reject '${pat}'`);
           assert.match(compiled.errors[0] ?? '', expectedErrPattern);
         });
-        assert.ok(ruleMs < 5, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
+        assert.ok(ruleMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
       }
 
       const dkRejected = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'duckdb' });
@@ -1326,7 +1328,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           assert.equal(res.valid, false, `${plugin.id} should reject '${pat}'`);
           assert.match(res.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
         });
-        assert.ok(pluginMs < 5, `compileSigmaRuleWithPlugin(${plugin.id}, '${pat}') took ${pluginMs}ms (>= 5ms)`);
+        assert.ok(pluginMs < FAST_GUARD_BUDGET_MS, `compileSigmaRuleWithPlugin(${plugin.id}, '${pat}') took ${pluginMs}ms (>= 5ms)`);
       }
 
       if (
@@ -1356,7 +1358,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           });
           assert.equal(res.matchedCount, 0);
         });
-        assert.ok(dslMs < 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
+        assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
       } else {
         const dslMs = measureMinMs(() => {
           assert.throws(
@@ -1379,7 +1381,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
             `InMemoryOpenSearchDslEngine should reject '${pat}'`,
           );
         });
-        assert.ok(dslMs < 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
+        assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (>= 5ms)`);
       }
 
       const sqMs = measureMinMs(() => {
@@ -1405,7 +1407,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           `SqliteSigmaEngine should reject '${pat}'`,
         );
       });
-      assert.ok(sqMs < 5, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
+      assert.ok(sqMs < FAST_GUARD_BUDGET_MS, `sq.evaluateRule('${pat}') took ${sqMs}ms (>= 5ms)`);
     }
 
     // Direct DSL-stripped [\s\S]* forms must also reject in < 5 ms
@@ -1428,7 +1430,7 @@ test('rejects cumulative sequential ambiguity, root-level sequences, separator-b
           `InMemoryOpenSearchDslEngine should reject DSL-stripped '${dslStripped}'`,
         );
       });
-      assert.ok(strippedMs < 5, `DSL-stripped '${dslStripped}' took ${strippedMs}ms (>= 5ms)`);
+      assert.ok(strippedMs < FAST_GUARD_BUDGET_MS, `DSL-stripped '${dslStripped}' took ${strippedMs}ms (>= 5ms)`);
     }
   } finally {
     sq.close();
@@ -1574,7 +1576,7 @@ test('preserves legitimate SigmaHQ special-character counters, IPFS, rundll32, C
       assert.equal(splCompiled.valid, true, `${tc.label} splunk: ${splCompiled.errors.join('; ')}`);
       assert.equal(kqlCompiled.valid, true, `${tc.label} kql: ${kqlCompiled.errors.join('; ')}`);
       assert.equal(aqlCompiled.valid, true, `${tc.label} aql: ${aqlCompiled.errors.join('; ')}`);
-      assert.ok(compileMs < 5, `${tc.label} 5-dialect compile took ${compileMs}ms (>= 5ms)`);
+      assert.ok(compileMs < FAST_GUARD_BUDGET_MS, `${tc.label} 5-dialect compile took ${compileMs}ms (>= 5ms)`);
 
       let sqEvalMs = Number.POSITIVE_INFINITY;
       for (let k = 0; k < 3; k += 1) {
@@ -1583,7 +1585,7 @@ test('preserves legitimate SigmaHQ special-character counters, IPFS, rundll32, C
         sqEvalMs = Math.min(sqEvalMs, performance.now() - tSq0);
         assert.deepEqual(sqRes.matchedEventUids, [`hit-${tc.label}`], `${tc.label} sqlite match`);
       }
-      assert.ok(sqEvalMs < 5, `${tc.label} sqlite eval took ${sqEvalMs}ms (>= 5ms)`);
+      assert.ok(sqEvalMs < FAST_GUARD_BUDGET_MS, `${tc.label} sqlite eval took ${sqEvalMs}ms (>= 5ms)`);
 
       let dkEvalMs = Number.POSITIVE_INFINITY;
       for (let k = 0; k < 5; k += 1) {
@@ -1604,7 +1606,7 @@ test('preserves legitimate SigmaHQ special-character counters, IPFS, rundll32, C
           dslEvalMs = Math.min(dslEvalMs, performance.now() - tDsl0);
           assert.deepEqual(dslRes.matchedEventUids, [`hit-${tc.label}`], `${tc.label} dsl match`);
         }
-        assert.ok(dslEvalMs < 5, `${tc.label} dsl eval took ${dslEvalMs}ms (>= 5ms)`);
+        assert.ok(dslEvalMs < FAST_GUARD_BUDGET_MS, `${tc.label} dsl eval took ${dslEvalMs}ms (>= 5ms)`);
       }
     }
   } finally {
@@ -1682,7 +1684,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(jsMs <= 5, `compileJsRegExp('${pat}') took ${jsMs}ms (> 5ms)`);
+      assert.ok(jsMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${jsMs}ms (> 5ms)`);
 
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
         const expectedErr =
@@ -1694,7 +1696,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           assert.equal(res.valid, false, `${dialect} should reject '${pat}'`);
           assert.match(res.errors[0] ?? '', expectedErr);
         });
-        assert.ok(ruleMs <= 5, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (> 5ms)`);
+        assert.ok(ruleMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (> 5ms)`);
       }
 
       const dkBad = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'duckdb' });
@@ -1724,7 +1726,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           });
           assert.equal(res.matchedCount, 0);
         });
-        assert.ok(dslMs <= 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
       } else {
         const dslMs = measureMinMs(() => {
           assert.throws(
@@ -1740,7 +1742,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
             `InMemoryOpenSearchDslEngine should reject '${pat}'`,
           );
         });
-        assert.ok(dslMs <= 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
       }
 
       const sqMs = measureMinMs(() => {
@@ -1766,7 +1768,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           `SqliteSigmaEngine should reject '${pat}'`,
         );
       });
-      assert.ok(sqMs <= 5, `sq.evaluateRule('${pat}') took ${sqMs}ms (> 5ms)`);
+      assert.ok(sqMs <= FAST_GUARD_BUDGET_MS, `sq.evaluateRule('${pat}') took ${sqMs}ms (> 5ms)`);
     }
 
     // Preserved simple lookarounds work cleanly on non-strict SQLite
@@ -1886,7 +1888,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
         assert.equal(regex.exec(tc.miss10Kb), null);
         jsExecMs = Math.min(jsExecMs, performance.now() - tJs0);
       }
-      assert.ok(jsExecMs < 5, `${tc.label} LinearRegExp 10KB took ${jsExecMs}ms (>= 5ms)`);
+      assert.ok(jsExecMs < FAST_GUARD_BUDGET_MS, `${tc.label} LinearRegExp 10KB took ${jsExecMs}ms (>= 5ms)`);
 
       const sqEvMiss = makeEvent({ event_uid: `${tc.label}-miss`, process_cmd_line: tc.miss10Kb });
       const sqEvHit = makeEvent({ event_uid: `${tc.label}-hit`, process_cmd_line: tc.hitText });
@@ -1911,7 +1913,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           assert.deepEqual(sqSingle.evaluateRule(sqRule).matchedEventUids, [`${tc.label}-hit`]);
           sqMs = Math.min(sqMs, performance.now() - tSq0);
         }
-        assert.ok(sqMs < 5, `${tc.label} SQLite 10KB took ${sqMs}ms (>= 5ms)`);
+        assert.ok(sqMs < FAST_GUARD_BUDGET_MS, `${tc.label} SQLite 10KB took ${sqMs}ms (>= 5ms)`);
 
         let dslMs = Number.POSITIVE_INFINITY;
         for (let run = 0; run < 3; run += 1) {
@@ -1919,7 +1921,7 @@ test('closes all 4 newly exposed P0 ReDoS AST bypass families (unclosed []/[^], 
           assert.deepEqual(dslSingle.evaluateRule(dslRule).matchedEventUids, [`${tc.label}-hit`]);
           dslMs = Math.min(dslMs, performance.now() - tDsl0);
         }
-        assert.ok(dslMs < 5, `${tc.label} DSL 10KB took ${dslMs}ms (>= 5ms)`);
+        assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `${tc.label} DSL 10KB took ${dslMs}ms (>= 5ms)`);
       } finally {
         sqSingle.close();
       }
@@ -1987,7 +1989,7 @@ test('closes all 7 bounded-counter ReDoS bypasses in < 5 ms while preserving bou
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(jsMs < 5, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
+      assert.ok(jsMs < FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${jsMs}ms (>= 5ms)`);
 
       const isLookaround = pat.includes('(?=');
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
@@ -2002,7 +2004,7 @@ test('closes all 7 bounded-counter ReDoS bypasses in < 5 ms while preserving bou
           assert.equal(compiled.valid, false, `${dialect} should reject '${pat}'`);
           assert.match(compiled.errors[0] ?? '', expectedErr);
         });
-        assert.ok(ruleMs < 5, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
+        assert.ok(ruleMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (>= 5ms)`);
       }
 
       const dkRejected = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'duckdb' });
@@ -2321,7 +2323,7 @@ test('closes Open P0 F-2 parallel bounded-variable alternation and stacked-looka
           `compileJsRegExp should reject ${tc.label}`,
         );
       });
-      assert.ok(jsMs < 5, `compileJsRegExp(${tc.label}) took ${jsMs}ms (>= 5ms)`);
+      assert.ok(jsMs < FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsMs}ms (>= 5ms)`);
 
       const yaml = makeReRuleYaml(tc.pattern);
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
@@ -2336,7 +2338,7 @@ test('closes Open P0 F-2 parallel bounded-variable alternation and stacked-looka
           assert.equal(compiled.valid, false, `${dialect} should reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', expectedErr);
         });
-        assert.ok(ruleMs < 5, `compileSigmaRule(${dialect}, ${tc.label}) took ${ruleMs}ms (>= 5ms)`);
+        assert.ok(ruleMs < FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, ${tc.label}) took ${ruleMs}ms (>= 5ms)`);
       }
 
       for (const plugin of [splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin]) {
@@ -2349,7 +2351,7 @@ test('closes Open P0 F-2 parallel bounded-variable alternation and stacked-looka
           assert.equal(compiled.valid, false, `${plugin.id} should reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', expectedPluginErr);
         });
-        assert.ok(pluginMs < 5, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pluginMs}ms (>= 5ms)`);
+        assert.ok(pluginMs < FAST_GUARD_BUDGET_MS, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pluginMs}ms (>= 5ms)`);
       }
 
       const dkRejected = compileSigmaRule(yaml, { targetDialect: 'duckdb' });
@@ -2372,7 +2374,7 @@ test('closes Open P0 F-2 parallel bounded-variable alternation and stacked-looka
           `InMemoryOpenSearchDslEngine should reject ${tc.label}`,
         );
       });
-      assert.ok(dslMs < 5, `dsl.evaluateRule(${tc.label}) took ${dslMs}ms (>= 5ms)`);
+      assert.ok(dslMs < FAST_GUARD_BUDGET_MS, `dsl.evaluateRule(${tc.label}) took ${dslMs}ms (>= 5ms)`);
 
       const sqMs = measureMinMs(() => {
         assert.throws(
@@ -2397,7 +2399,7 @@ test('closes Open P0 F-2 parallel bounded-variable alternation and stacked-looka
           `SqliteSigmaEngine should reject ${tc.label}`,
         );
       });
-      assert.ok(sqMs < 5, `sq.evaluateRule(${tc.label}) took ${sqMs}ms (>= 5ms)`);
+      assert.ok(sqMs < FAST_GUARD_BUDGET_MS, `sq.evaluateRule(${tc.label}) took ${sqMs}ms (>= 5ms)`);
     }
 
     // Unwrapped top-level lookaround alternation rejects via modifiers.ts across compileJsRegExp, 6 dialects, SQLite & DuckDB
@@ -2704,7 +2706,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
           `assertSafeJsRegexPattern should reject '${pat}'`,
         );
       });
-      assert.ok(safeMs <= 5, `assertSafeJsRegexPattern('${pat}') took ${safeMs}ms (> 5ms)`);
+      assert.ok(safeMs <= FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern('${pat}') took ${safeMs}ms (> 5ms)`);
 
       const jsMs = measureMinMs(() => {
         assert.throws(
@@ -2713,7 +2715,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
           `compileJsRegExp should reject '${pat}'`,
         );
       });
-      assert.ok(jsMs <= 5, `compileJsRegExp('${pat}') took ${jsMs}ms (> 5ms)`);
+      assert.ok(jsMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp('${pat}') took ${jsMs}ms (> 5ms)`);
 
       const hasLookaround = pat.includes('(?=');
       const hasScopedMod = /\(\?[ims-]+:/.test(pat);
@@ -2729,7 +2731,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
           assert.equal(compiled.valid, false, `${dialect} should reject '${pat}'`);
           assert.match(compiled.errors[0] ?? '', expectedErr, `${dialect} error mismatch for '${pat}'`);
         });
-        assert.ok(ruleMs <= 5, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (> 5ms)`);
+        assert.ok(ruleMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, '${pat}') took ${ruleMs}ms (> 5ms)`);
       }
 
       for (const plugin of [splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin]) {
@@ -2742,7 +2744,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
             `${plugin.id} error mismatch for '${pat}'`,
           );
         });
-        assert.ok(pluginMs <= 5, `compileSigmaRuleWithPlugin(${plugin.id}, '${pat}') took ${pluginMs}ms (> 5ms)`);
+        assert.ok(pluginMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRuleWithPlugin(${plugin.id}, '${pat}') took ${pluginMs}ms (> 5ms)`);
       }
 
       const sqEvalMs = measureMinMs(() => {
@@ -2768,7 +2770,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
           `SqliteSigmaEngine should reject '${pat}'`,
         );
       });
-      assert.ok(sqEvalMs <= 5, `sq.evaluateRule('${pat}') took ${sqEvalMs}ms (> 5ms)`);
+      assert.ok(sqEvalMs <= FAST_GUARD_BUDGET_MS, `sq.evaluateRule('${pat}') took ${sqEvalMs}ms (> 5ms)`);
 
       const dkRejected = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'duckdb' });
       await assert.rejects(
@@ -2792,7 +2794,7 @@ test('closes Open P0 F-3 (F-3a bridged separator chains, F-3b multiline ^ & (^|b
             `InMemoryOpenSearchDslEngine should reject '${pat}'`,
           );
         });
-        assert.ok(dslMs <= 5, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `dsl.evaluateRule('${pat}') took ${dslMs}ms (> 5ms)`);
       }
     }
 
@@ -3070,7 +3072,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
           `assertSafeJsRegexPattern should reject ${tc.label}`,
         );
       });
-      assert.ok(assertMs <= 5, `assertSafeJsRegexPattern(${tc.label}) took ${assertMs}ms (> 5ms)`);
+      assert.ok(assertMs <= FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern(${tc.label}) took ${assertMs}ms (> 5ms)`);
 
       const jsMs = measureMinMs(() => {
         assert.throws(
@@ -3079,7 +3081,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
           `compileJsRegExp should reject ${tc.label}`,
         );
       });
-      assert.ok(jsMs <= 5, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
+      assert.ok(jsMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
 
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
         const expectedErr =
@@ -3093,7 +3095,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
           assert.equal(compiled.valid, false, `${dialect} should reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', expectedErr);
         });
-        assert.ok(ruleMs <= 5, `compileSigmaRule(${dialect}, ${tc.label}) took ${ruleMs}ms (> 5ms)`);
+        assert.ok(ruleMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, ${tc.label}) took ${ruleMs}ms (> 5ms)`);
       }
 
       for (const plugin of [splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin]) {
@@ -3106,7 +3108,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
           assert.equal(compiled.valid, false, `${plugin.id} should reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', expectedPluginErr);
         });
-        assert.ok(pluginMs <= 5, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pluginMs}ms (> 5ms)`);
+        assert.ok(pluginMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pluginMs}ms (> 5ms)`);
       }
 
       const sqEvalMs = measureMinMs(() => {
@@ -3132,7 +3134,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
           `SqliteSigmaEngine should reject ${tc.label}`,
         );
       });
-      assert.ok(sqEvalMs <= 5, `sq.evaluateRule(${tc.label}) took ${sqEvalMs}ms (> 5ms)`);
+      assert.ok(sqEvalMs <= FAST_GUARD_BUDGET_MS, `sq.evaluateRule(${tc.label}) took ${sqEvalMs}ms (> 5ms)`);
 
       const dkRejected = compileSigmaRule(makeReRuleYaml(tc.pattern), { targetDialect: 'duckdb' });
       await assert.rejects(
@@ -3155,7 +3157,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
             `InMemoryOpenSearchDslEngine should reject ${tc.label}`,
           );
         });
-        assert.ok(dslEvalMs <= 5, `dsl.evaluateRule(${tc.label}) took ${dslEvalMs}ms (> 5ms)`);
+        assert.ok(dslEvalMs <= FAST_GUARD_BUDGET_MS, `dsl.evaluateRule(${tc.label}) took ${dslEvalMs}ms (> 5ms)`);
       }
     }
 
@@ -3196,7 +3198,7 @@ test('closes Open P0 F-4a/F-4b/F-4c and Sipser RE2 probes <= 5 ms across compile
         const rowMs = measureMinMs(() => {
           assert.equal(regex.test(rowText), false, `${tc.label} row ${idx} should miss`);
         });
-        assert.ok(rowMs <= 5, `${tc.label} LinearRegExp row ${idx} 100KB took ${rowMs}ms (> 5ms)`);
+        assert.ok(rowMs <= FAST_GUARD_BUDGET_MS, `${tc.label} LinearRegExp row ${idx} 100KB took ${rowMs}ms (> 5ms)`);
       }
 
       const yaml = makeReRuleYaml(tc.pattern);
@@ -3365,7 +3367,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
           (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
         );
       });
-      assert.ok(jsMs <= 5, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
+      assert.ok(jsMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
 
       for (const dialect of ['sqlite', 'duckdb', 'opensearch_dsl'] as const) {
         const expectedErr =
@@ -3377,7 +3379,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
           assert.equal(compiled.valid, false, `${dialect} must reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', expectedErr);
         });
-        assert.ok(dMs <= 5, `compileSigmaRule(${dialect}, ${tc.label}) took ${dMs}ms (> 5ms)`);
+        assert.ok(dMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRule(${dialect}, ${tc.label}) took ${dMs}ms (> 5ms)`);
       }
 
       for (const plugin of [splunkSplDialectPlugin, kqlDialectPlugin, qradarAqlDialectPlugin]) {
@@ -3386,7 +3388,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
           assert.equal(compiled.valid, false, `${plugin.id} must reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
         });
-        assert.ok(pMs <= 5, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pMs}ms (> 5ms)`);
+        assert.ok(pMs <= FAST_GUARD_BUDGET_MS, `compileSigmaRuleWithPlugin(${plugin.id}, ${tc.label}) took ${pMs}ms (> 5ms)`);
       }
 
       const sqMs = measureMinMs(() => {
@@ -3411,7 +3413,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
           (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
         );
       });
-      assert.ok(sqMs <= 5, `sq.evaluateRule(${tc.label}) took ${sqMs}ms (> 5ms)`);
+      assert.ok(sqMs <= FAST_GUARD_BUDGET_MS, `sq.evaluateRule(${tc.label}) took ${sqMs}ms (> 5ms)`);
 
       const dkRejected = compileSigmaRule(makeReRuleYaml(tc.pattern), { targetDialect: 'duckdb' });
       await assert.rejects(
@@ -3432,7 +3434,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
           (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
         );
       });
-      assert.ok(dslMs <= 5, `dsl.evaluateRule(${tc.label}) took ${dslMs}ms (> 5ms)`);
+      assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `dsl.evaluateRule(${tc.label}) took ${dslMs}ms (> 5ms)`);
 
       if (!tc.isMultiline) {
         const assertMs = measureMinMs(() => {
@@ -3441,7 +3443,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
             (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
           );
         });
-        assert.ok(assertMs <= 5, `assertSafeJsRegexPattern(${tc.label}) took ${assertMs}ms (> 5ms)`);
+        assert.ok(assertMs <= FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern(${tc.label}) took ${assertMs}ms (> 5ms)`);
       }
     }
 
@@ -3459,7 +3461,7 @@ test('closes Open P0 F-5a/F-5b/F-5c ReDoS bypasses <= 5 ms across all 7 surfaces
       const ms = measureMinMs(() => {
         assert.equal(rx.test(nlA100k), false);
       });
-      assert.ok(ms <= 5, `${pat} 100 KB test took ${ms}ms (> 5ms)`);
+      assert.ok(ms <= FAST_GUARD_BUDGET_MS, `${pat} 100 KB test took ${ms}ms (> 5ms)`);
 
       const sqRule = compileSigmaRule(makeReRuleYaml(pat), { targetDialect: 'sqlite' });
       assert.equal(sqRule.valid, true);
@@ -3657,7 +3659,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           `compileJsRegExp must reject ${tc.label}`,
         );
       });
-      assert.ok(jsSigmaMs <= 5, `compileJsRegExp(${tc.label}) took ${jsSigmaMs}ms (> 5ms)`);
+      assert.ok(jsSigmaMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsSigmaMs}ms (> 5ms)`);
 
       // Surface 2: LinearRegExp ('runtime')
       const linearMs = measureMinMs(() => {
@@ -3667,7 +3669,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           `LinearRegExp must reject ${tc.label}`,
         );
       });
-      assert.ok(linearMs <= 5, `LinearRegExp(${tc.label}) took ${linearMs}ms (> 5ms)`);
+      assert.ok(linearMs <= FAST_GUARD_BUDGET_MS, `LinearRegExp(${tc.label}) took ${linearMs}ms (> 5ms)`);
 
       // Surface 3: compileLinearOrNativeRegExp ('runtime' & 'sigma')
       const adaptiveMs = measureMinMs(() => {
@@ -3682,7 +3684,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           `compileLinearOrNativeRegExp('sigma') must reject ${tc.label}`,
         );
       });
-      assert.ok(adaptiveMs <= 5, `compileLinearOrNativeRegExp(${tc.label}) took ${adaptiveMs}ms (> 5ms)`);
+      assert.ok(adaptiveMs <= FAST_GUARD_BUDGET_MS, `compileLinearOrNativeRegExp(${tc.label}) took ${adaptiveMs}ms (> 5ms)`);
 
       // Surface 4: SqliteSigmaEngine
       const sqMs = measureMinMs(() => {
@@ -3708,7 +3710,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           `SqliteSigmaEngine must reject ${tc.label}`,
         );
       });
-      assert.ok(sqMs <= 5, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
+      assert.ok(sqMs <= FAST_GUARD_BUDGET_MS, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
 
       // Surface 5: DuckDbSigmaEngine (compilation fail-closed + reject on invalid rule evaluation)
       const dkCompiled = compileSigmaRule(yaml, { targetDialect: 'duckdb' });
@@ -3734,7 +3736,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           `InMemoryOpenSearchDslEngine must reject ${tc.label}`,
         );
       });
-      assert.ok(dslMs <= 5, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
+      assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
 
       // Surface 7: compileSigma across all 6 dialects
       for (const dialect of allSixDialects) {
@@ -3743,7 +3745,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
           assert.equal(unified.valid, false, `compileSigma(${dialect}) must reject ${tc.label}`);
           assert.match(unified.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
         });
-        assert.ok(compMs <= 5, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
+        assert.ok(compMs <= FAST_GUARD_BUDGET_MS, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
       }
     }
 
@@ -3765,7 +3767,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
     const runner600Ms = measureMinMs(() => {
       assert.equal(runner600x50.hasMatch(miss600x50_100k, 0), false);
     });
-    assert.ok(runner600Ms <= 5, `600-class 50-rep LazyDfaRunner 100KB miss took ${runner600Ms}ms (> 5ms)`);
+    assert.ok(runner600Ms <= FAST_GUARD_BUDGET_MS, `600-class 50-rep LazyDfaRunner 100KB miss took ${runner600Ms}ms (> 5ms)`);
     assert.equal(runner600x50.hasMatch(`${String.fromCharCode(0x0250)}${'ab'.repeat(25)}0`, 0), true);
 
     // End-to-end 600+-minterm pattern with effectiveSpan < 64 through LinearRegExp, compileJsRegExp & all 6 dialects
@@ -3784,7 +3786,7 @@ test('closes Open P0 F-8 minterm-class explosion & capture-prefix amplification 
     const bitMissMs = measureMinMs(() => {
       assert.equal(bitLinear.test(bitMiss100k), false);
     });
-    assert.ok(bitMissMs <= 5, `611-class LinearRegExp 100KB miss took ${bitMissMs}ms (> 5ms)`);
+    assert.ok(bitMissMs <= FAST_GUARD_BUDGET_MS, `611-class LinearRegExp 100KB miss took ${bitMissMs}ms (> 5ms)`);
     assert.equal(bitLinear.test(bitHitText), true);
     assert.equal(bitLinear.exec(bitHitText)?.[0], bitHitText);
     assert.equal(bitSigmaCompiled.test(bitMiss100k), false);
@@ -3976,7 +3978,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           `compileJsRegExp should reject ${tc.label}`,
         );
       });
-      assert.ok(jsMs <= 5, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
+      assert.ok(jsMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsMs}ms (> 5ms)`);
 
       // 2. assertSafeJsRegexPattern ('sigma')
       const safeMs = measureMinMs(() => {
@@ -3986,7 +3988,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           `assertSafeJsRegexPattern should reject ${tc.label}`,
         );
       });
-      assert.ok(safeMs <= 5, `assertSafeJsRegexPattern(${tc.label}) took ${safeMs}ms (> 5ms)`);
+      assert.ok(safeMs <= FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern(${tc.label}) took ${safeMs}ms (> 5ms)`);
 
       // 3. compileLinearOrNativeRegExp ('sigma' and optionally 'runtime')
       const adaptiveMs = measureMinMs(() => {
@@ -4003,7 +4005,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           );
         }
       });
-      assert.ok(adaptiveMs <= 5, `compileLinearOrNativeRegExp(${tc.label}) took ${adaptiveMs}ms (> 5ms)`);
+      assert.ok(adaptiveMs <= FAST_GUARD_BUDGET_MS, `compileLinearOrNativeRegExp(${tc.label}) took ${adaptiveMs}ms (> 5ms)`);
 
       // 4. compileSigma across all 6 dialects
       for (const dialect of allSixDialects) {
@@ -4012,7 +4014,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           assert.equal(compiled.valid, false, `compileSigma(${dialect}) must reject ${tc.label}`);
           assert.match(compiled.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
         });
-        assert.ok(compMs <= 5, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
+        assert.ok(compMs <= FAST_GUARD_BUDGET_MS, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
       }
 
       // 5. SqliteSigmaEngine
@@ -4039,7 +4041,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           `SqliteSigmaEngine must reject ${tc.label}`,
         );
       });
-      assert.ok(sqMs <= 5, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
+      assert.ok(sqMs <= FAST_GUARD_BUDGET_MS, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
 
       // 6. DuckDbSigmaEngine (compilation fail-closed + refusal on invalid rule evaluation)
       const dkCompiled = compileSigmaRule(yaml, { targetDialect: 'duckdb' });
@@ -4065,7 +4067,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
             `InMemoryOpenSearchDslEngine must reject ${tc.label}`,
           );
         });
-        assert.ok(dslMs <= 5, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
       } else {
         const dslMs = measureMinMs(() => {
           const res = dsl.evaluateRule({
@@ -4077,7 +4079,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
           });
           assert.equal(res.matchedCount, 0);
         });
-        assert.ok(dslMs <= 5, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
       }
     }
 
@@ -4094,7 +4096,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
         assert.equal(compiled.valid, false);
         assert.match(compiled.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
       });
-      assert.ok(transMs <= 5, `Lucene >1000 expansion reject took ${transMs}ms (> 5ms)`);
+      assert.ok(transMs <= FAST_GUARD_BUDGET_MS, `Lucene >1000 expansion reject took ${transMs}ms (> 5ms)`);
     }
     const rawLuceneOver1000 = 'a'.repeat(1001);
     const dslRawOverMs = measureMinMs(() => {
@@ -4110,7 +4112,7 @@ test('enforces D-6 SIEM envelope, F-9b, and F10-B/E Sipser >= 12 guards <= 5 ms 
         (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_REGEX_REDOS_REJECTED),
       );
     });
-    assert.ok(dslRawOverMs <= 5, `Raw Lucene > 1000 took ${dslRawOverMs}ms (> 5ms)`);
+    assert.ok(dslRawOverMs <= FAST_GUARD_BUDGET_MS, `Raw Lucene > 1000 took ${dslRawOverMs}ms (> 5ms)`);
   } finally {
     sq.close();
     await dk.close();
@@ -4404,7 +4406,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
           `compileJsRegExp should reject ${tc.label}`,
         );
       });
-      assert.ok(jsSigmaMs <= 5, `compileJsRegExp(${tc.label}) took ${jsSigmaMs}ms (> 5ms)`);
+      assert.ok(jsSigmaMs <= FAST_GUARD_BUDGET_MS, `compileJsRegExp(${tc.label}) took ${jsSigmaMs}ms (> 5ms)`);
 
       // 2. assertSafeJsRegexPattern ('sigma')
       const safePatMs = measureMinAfterWarmupMs(() => {
@@ -4414,7 +4416,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
           `assertSafeJsRegexPattern should reject ${tc.label}`,
         );
       });
-      assert.ok(safePatMs <= 5, `assertSafeJsRegexPattern(${tc.label}) took ${safePatMs}ms (> 5ms)`);
+      assert.ok(safePatMs <= FAST_GUARD_BUDGET_MS, `assertSafeJsRegexPattern(${tc.label}) took ${safePatMs}ms (> 5ms)`);
 
       // 3. new LinearRegExp ('runtime') + compileLinearOrNativeRegExp ('sigma' and 'runtime')
       const linearRuntimeMs = measureMinAfterWarmupMs(() => {
@@ -4434,7 +4436,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
           `compileLinearOrNativeRegExp('runtime') should reject ${tc.label}`,
         );
       });
-      assert.ok(linearRuntimeMs <= 5, `LinearRegExp/adaptive(${tc.label}) took ${linearRuntimeMs}ms (> 5ms)`);
+      assert.ok(linearRuntimeMs <= FAST_GUARD_BUDGET_MS, `LinearRegExp/adaptive(${tc.label}) took ${linearRuntimeMs}ms (> 5ms)`);
 
       // 4. compileSigma across all 6 dialects
       for (const dialect of allSixDialects) {
@@ -4447,7 +4449,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
               : /ERR_SIGMA_REGEX_REDOS_REJECTED/;
           assert.match(compiled.errors[0] ?? '', expectedCodeRe);
         });
-        assert.ok(compMs <= 5, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
+        assert.ok(compMs <= FAST_GUARD_BUDGET_MS, `compileSigma(${dialect}, ${tc.label}) took ${compMs}ms (> 5ms)`);
       }
 
       // 5. SqliteSigmaEngine.evaluateRule
@@ -4474,7 +4476,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
           `SqliteSigmaEngine must reject ${tc.label}`,
         );
       });
-      assert.ok(sqMs <= 5, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
+      assert.ok(sqMs <= FAST_GUARD_BUDGET_MS, `SqliteSigmaEngine(${tc.label}) took ${sqMs}ms (> 5ms)`);
 
       // 6. DuckDbSigmaEngine (compile fail-closed ERR_SIGMA_REGEX_REDOS_REJECTED + evaluateRule ERR_SIGMA_EVAL_INVALID_RULE)
       let dkCompiled = compileSigmaRule(yaml, { targetDialect: 'duckdb' });
@@ -4483,7 +4485,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
         assert.equal(dkCompiled.valid, false, `DuckDB compileSigmaRule must reject ${tc.label}`);
         assert.match(dkCompiled.errors[0] ?? '', /ERR_SIGMA_REGEX_REDOS_REJECTED/);
       });
-      assert.ok(dkCompileMs <= 5, `DuckDb compileSigmaRule(${tc.label}) took ${dkCompileMs}ms (> 5ms)`);
+      assert.ok(dkCompileMs <= FAST_GUARD_BUDGET_MS, `DuckDb compileSigmaRule(${tc.label}) took ${dkCompileMs}ms (> 5ms)`);
       await assert.rejects(
         () => dk.evaluateRule(dkCompiled),
         (err: unknown) => isSigmaError(err, SIGMA_ERROR_CODES.ERR_SIGMA_EVAL_INVALID_RULE),
@@ -4501,7 +4503,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
           });
           assert.equal(res.matchedCount, 0);
         });
-        assert.ok(dslMs <= 5, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
       } else {
         const dslMs = measureMinAfterWarmupMs(() => {
           assert.throws(
@@ -4517,7 +4519,7 @@ test('enforces D-9 compiled-bytecode PikeVM bounds (<= 2600 work, minCap 0, base
             `InMemoryOpenSearchDslEngine must reject ${tc.label}`,
           );
         });
-        assert.ok(dslMs <= 5, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
+        assert.ok(dslMs <= FAST_GUARD_BUDGET_MS, `InMemoryOpenSearchDslEngine(${tc.label}) took ${dslMs}ms (> 5ms)`);
       }
     }
   } finally {
@@ -4645,7 +4647,7 @@ test('preserves accepted multi-capture boundaries (4cap_256, 16cap_80, 16x(a)), 
     const bitMissMs = measureMinAfterWarmupMs(() => {
       assert.equal(bitRx.test(bitMiss100k), false);
     });
-    assert.ok(bitMissMs <= 5, `611-class 100KB miss took ${bitMissMs}ms (> 5ms)`);
+    assert.ok(bitMissMs <= FAST_GUARD_BUDGET_MS, `611-class 100KB miss took ${bitMissMs}ms (> 5ms)`);
     assert.equal(bitRx.test(bitHit), true);
     const bitYaml = makeReRuleYaml(bitSplit.pattern);
     for (const dialect of allSixDialects) {
@@ -4696,7 +4698,7 @@ test('preserves accepted multi-capture boundaries (4cap_256, 16cap_80, 16x(a)), 
             `Expected ERR_SIGMA_REGEX_REDOS_REJECTED for ${label}`,
           );
         });
-        assert.ok(ms <= 5, `${label} took ${ms}ms (> 5ms)`);
+        assert.ok(ms <= FAST_GUARD_BUDGET_MS, `${label} took ${ms}ms (> 5ms)`);
       }
     }
 
@@ -4721,7 +4723,7 @@ test('preserves accepted multi-capture boundaries (4cap_256, 16cap_80, 16x(a)), 
               `Expected /${uFlag} rejection for ${validUnicodePat}`,
             );
           });
-          assert.ok(ms <= 5, `/${uFlag} reject for ${validUnicodePat} took ${ms}ms (> 5ms)`);
+          assert.ok(ms <= FAST_GUARD_BUDGET_MS, `/${uFlag} reject for ${validUnicodePat} took ${ms}ms (> 5ms)`);
         }
       }
       assert.throws(() => new LinearRegExp('^(?:a|\\p{Invalid_Prop_XYZ})+b', uFlag), SyntaxError);

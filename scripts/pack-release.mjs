@@ -84,7 +84,49 @@ function resolveStoreDir(args) {
   return execFileSync('pnpm', ['store', 'path'], { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 
-function derivePinnedOverridesFromLockfile() {
+function buildProdLockfileSubset(rootLock) {
+  const rootImp = rootLock?.importers?.['.'] ?? {};
+  const prodPackages = {};
+  const prodSnapshots = {};
+  const visited = new Set();
+  const queue = [];
+
+  for (const section of ['dependencies', 'optionalDependencies']) {
+    for (const [pkgName, info] of Object.entries(rootImp[section] ?? {})) {
+      if (info && typeof info.version === 'string' && info.version.trim()) {
+        queue.push(`${pkgName}@${info.version.trim()}`);
+      }
+    }
+  }
+
+  while (queue.length > 0) {
+    const snapKey = queue.shift();
+    if (!snapKey || visited.has(snapKey)) continue;
+    visited.add(snapKey);
+
+    const atIdx = snapKey.lastIndexOf('@');
+    const parenIdx = snapKey.indexOf('(', Math.max(0, atIdx));
+    const pkgKey = parenIdx >= 0 ? snapKey.slice(0, parenIdx) : snapKey;
+    if (rootLock.packages?.[pkgKey]) {
+      prodPackages[pkgKey] = rootLock.packages[pkgKey];
+    }
+    const snap = rootLock.snapshots?.[snapKey];
+    if (snap && typeof snap === 'object') {
+      prodSnapshots[snapKey] = snap;
+      for (const section of ['dependencies', 'optionalDependencies']) {
+        for (const [depName, depVer] of Object.entries(snap[section] ?? {})) {
+          if (typeof depVer === 'string' && depVer.trim()) {
+            queue.push(`${depName}@${depVer.trim()}`);
+          }
+        }
+      }
+    }
+  }
+
+  return { prodPackages, prodSnapshots };
+}
+
+function loadRootLockAndOverrides() {
   const lockPath = path.join(ROOT, 'pnpm-lock.yaml');
   if (!fs.existsSync(lockPath)) fail('Missing pnpm-lock.yaml');
   const lock = YAML.parse(fs.readFileSync(lockPath, 'utf8'));
@@ -102,9 +144,13 @@ function derivePinnedOverridesFromLockfile() {
     return clean;
   };
   return {
-    yaml: extractVer('dependencies', 'yaml'),
-    zod: extractVer('dependencies', 'zod'),
-    '@duckdb/node-api': extractVer('optionalDependencies', '@duckdb/node-api'),
+    lock,
+    overrides: {
+      yaml: extractVer('dependencies', 'yaml'),
+      zod: extractVer('dependencies', 'zod'),
+      '@duckdb/node-api': extractVer('optionalDependencies', '@duckdb/node-api'),
+    },
+    ...buildProdLockfileSubset(lock),
   };
 }
 
@@ -421,7 +467,12 @@ if (!skipBuild) {
 const distMaps = walkFilesRecursively(path.join(ROOT, 'dist')).filter((f) => f.endsWith('.map'));
 if (distMaps.length > 0) fail(`dist/ contains forbidden .map files: ${distMaps.join(', ')}`);
 
-const PINNED_CONSUMER_OVERRIDES = derivePinnedOverridesFromLockfile();
+const {
+  lock: ROOT_LOCKFILE,
+  overrides: PINNED_CONSUMER_OVERRIDES,
+  prodPackages: PROD_LOCK_PACKAGES,
+  prodSnapshots: PROD_LOCK_SNAPSHOTS,
+} = loadRootLockAndOverrides();
 const srcPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const expectedTgzFilename = `${srcPkg.name.replace(/^@/, '').replace(/\//g, '-')}-${srcPkg.version}.tgz`;
 const tgzPath = path.join(TARBALLS_DIR, expectedTgzFilename);
@@ -521,15 +572,17 @@ const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 if (!fs.existsSync(tscBin)) fail(`Missing tsc binary at ${tscBin}`);
 
 function writeConsumerWorkspace(tmpDir, tgzAbsPath) {
-  const overrides = { '@j-tech-sa/sigma': `file:${tgzAbsPath}`, ...PINNED_CONSUMER_OVERRIDES };
+  const relTgz = path.relative(tmpDir, tgzAbsPath).split(path.sep).join('/');
+  const tgzRef = `file:${relTgz}`;
+  const tgzKey = `@j-tech-sa/sigma@${tgzRef}`;
+  const tgzIntegrity = `sha512-${crypto.createHash('sha512').update(fs.readFileSync(tgzAbsPath)).digest('base64')}`;
+
   const workspaceYaml = [
     'packages:',
     '  - "."',
     'nodeLinker: isolated',
     'blockExoticSubdeps: true',
     'minimumReleaseAge: 0',
-    'overrides:',
-    ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
     '',
   ].join('\n');
   fs.writeFileSync(path.join(tmpDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
@@ -542,13 +595,48 @@ function writeConsumerWorkspace(tmpDir, tgzAbsPath) {
         version: '0.0.0',
         private: true,
         type: 'module',
-        dependencies: { '@j-tech-sa/sigma': `file:${tgzAbsPath}` },
+        dependencies: { '@j-tech-sa/sigma': tgzRef },
       },
       null,
       2,
     )}\n`,
     'utf8',
   );
+
+  const consumerLock = {
+    lockfileVersion: ROOT_LOCKFILE.lockfileVersion,
+    settings: ROOT_LOCKFILE.settings,
+    importers: {
+      '.': {
+        dependencies: {
+          '@j-tech-sa/sigma': {
+            specifier: tgzRef,
+            version: tgzRef,
+          },
+        },
+      },
+    },
+    packages: {
+      [tgzKey]: {
+        resolution: { integrity: tgzIntegrity, tarball: tgzRef },
+        hasBin: true,
+      },
+      ...PROD_LOCK_PACKAGES,
+    },
+    snapshots: {
+      [tgzKey]: {
+        dependencies: {
+          yaml: PINNED_CONSUMER_OVERRIDES.yaml,
+          zod: PINNED_CONSUMER_OVERRIDES.zod,
+        },
+        optionalDependencies: {
+          '@duckdb/node-api': PINNED_CONSUMER_OVERRIDES['@duckdb/node-api'],
+        },
+      },
+      ...PROD_LOCK_SNAPSHOTS,
+    },
+  };
+  fs.writeFileSync(path.join(tmpDir, 'pnpm-lock.yaml'), YAML.stringify(consumerLock), 'utf8');
 }
 
 function runDualTscCheck(tmpDir) {
@@ -701,7 +789,11 @@ function buildFunctionalSmokeScript(expectDuckDb) {
 const tmpFull = fs.mkdtempSync(path.join(os.tmpdir(), 'j-sigma-smoke-full-'));
 try {
   writeConsumerWorkspace(tmpFull, tgzPath);
-  execFileSync('pnpm', ['--dir', tmpFull, 'install', '--offline', '--ignore-scripts', '--store-dir', storeDir], { stdio: 'pipe' });
+  execFileSync(
+    'pnpm',
+    ['--dir', tmpFull, 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--store-dir', storeDir],
+    { stdio: 'pipe' },
+  );
   runDualTscCheck(tmpFull);
   runImportAndCliSmokes(tmpFull, packedPkg.version, true);
   fs.writeFileSync(path.join(tmpFull, 'smoke-run.mjs'), buildFunctionalSmokeScript(true), 'utf8');
@@ -717,7 +809,7 @@ try {
   writeConsumerWorkspace(tmpNoOpt, tgzPath);
   execFileSync(
     'pnpm',
-    ['--dir', tmpNoOpt, 'install', '--offline', '--ignore-scripts', '--no-optional', '--store-dir', storeDir],
+    ['--dir', tmpNoOpt, 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--no-optional', '--store-dir', storeDir],
     { stdio: 'pipe' },
   );
   assert.equal(fs.existsSync(path.join(tmpNoOpt, 'node_modules', '@duckdb', 'node-api')), false);

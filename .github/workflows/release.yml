@@ -177,6 +177,7 @@ jobs:
 
           REPO_ROOT="$REPO_ROOT" TMP_DIR="$TMP_DIR" TGZ_ABS="$TGZ_ABS" node --input-type=module - <<'EOF'
           import assert from 'node:assert/strict';
+          import crypto from 'node:crypto';
           import fs from 'node:fs';
           import path from 'node:path';
           import YAML from 'yaml';
@@ -187,15 +188,47 @@ jobs:
 
           const lock = YAML.parse(fs.readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
           const rootImp = lock?.importers?.['.'] ?? {};
-          const overrides = { '@j-tech-sa/sigma': `file:${tgzAbs}` };
+          const prodPackages = {};
+          const prodSnapshots = {};
+          const visited = new Set();
+          const queue = [];
           for (const section of ['dependencies', 'optionalDependencies']) {
-            for (const [pkg, info] of Object.entries(rootImp[section] ?? {})) {
-              if (info && typeof info.version === 'string') {
-                overrides[pkg] = info.version;
+            for (const [pkgName, info] of Object.entries(rootImp[section] ?? {})) {
+              if (info && typeof info.version === 'string' && info.version.trim()) {
+                queue.push(`${pkgName}@${info.version.trim()}`);
               }
             }
           }
-          assert.ok(overrides.yaml && overrides.zod, 'Missing locked runtime overrides in pnpm-lock.yaml');
+          while (queue.length > 0) {
+            const snapKey = queue.shift();
+            if (!snapKey || visited.has(snapKey)) continue;
+            visited.add(snapKey);
+            const atIdx = snapKey.lastIndexOf('@');
+            const parenIdx = snapKey.indexOf('(', Math.max(0, atIdx));
+            const pkgKey = parenIdx >= 0 ? snapKey.slice(0, parenIdx) : snapKey;
+            if (lock.packages?.[pkgKey]) prodPackages[pkgKey] = lock.packages[pkgKey];
+            const snap = lock.snapshots?.[snapKey];
+            if (snap && typeof snap === 'object') {
+              prodSnapshots[snapKey] = snap;
+              for (const section of ['dependencies', 'optionalDependencies']) {
+                for (const [depName, depVer] of Object.entries(snap[section] ?? {})) {
+                  if (typeof depVer === 'string' && depVer.trim()) {
+                    queue.push(`${depName}@${depVer.trim()}`);
+                  }
+                }
+              }
+            }
+          }
+
+          const yamlVer = rootImp.dependencies?.yaml?.version;
+          const zodVer = rootImp.dependencies?.zod?.version;
+          const duckdbVer = rootImp.optionalDependencies?.['@duckdb/node-api']?.version;
+          assert.ok(yamlVer && zodVer && duckdbVer, 'Missing locked runtime versions in pnpm-lock.yaml');
+
+          const relTgz = path.relative(tmpDir, tgzAbs).split(path.sep).join('/');
+          const tgzRef = `file:${relTgz}`;
+          const tgzKey = `@j-tech-sa/sigma@${tgzRef}`;
+          const tgzIntegrity = `sha512-${crypto.createHash('sha512').update(fs.readFileSync(tgzAbs)).digest('base64')}`;
 
           const workspaceYaml = [
             'packages:',
@@ -203,8 +236,6 @@ jobs:
             'nodeLinker: isolated',
             'blockExoticSubdeps: true',
             'minimumReleaseAge: 0',
-            'overrides:',
-            ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
             '',
           ].join('\n');
           fs.writeFileSync(path.join(tmpDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
@@ -218,7 +249,7 @@ jobs:
                 private: true,
                 type: 'module',
                 dependencies: {
-                  '@j-tech-sa/sigma': `file:${tgzAbs}`,
+                  '@j-tech-sa/sigma': tgzRef,
                 },
               },
               null,
@@ -226,9 +257,38 @@ jobs:
             )}\n`,
             'utf8',
           );
+          const consumerLock = {
+            lockfileVersion: lock.lockfileVersion,
+            settings: lock.settings,
+            importers: {
+              '.': {
+                dependencies: {
+                  '@j-tech-sa/sigma': {
+                    specifier: tgzRef,
+                    version: tgzRef,
+                  },
+                },
+              },
+            },
+            packages: {
+              [tgzKey]: {
+                resolution: { integrity: tgzIntegrity, tarball: tgzRef },
+                hasBin: true,
+              },
+              ...prodPackages,
+            },
+            snapshots: {
+              [tgzKey]: {
+                dependencies: { yaml: yamlVer, zod: zodVer },
+                optionalDependencies: { '@duckdb/node-api': duckdbVer },
+              },
+              ...prodSnapshots,
+            },
+          };
+          fs.writeFileSync(path.join(tmpDir, 'pnpm-lock.yaml'), YAML.stringify(consumerLock), 'utf8');
           EOF
 
-          pnpm --dir "$TMP_DIR" install --offline --ignore-scripts --store-dir "$STORE_DIR"
+          pnpm --dir "$TMP_DIR" install --frozen-lockfile --offline --ignore-scripts --store-dir "$STORE_DIR"
           test ! -d "$TMP_DIR/node_modules/@types/node"
 
           TMP_DIR="$TMP_DIR" node --input-type=module - <<'EOF'
@@ -354,15 +414,38 @@ jobs:
 
           const lock = YAML.parse(fs.readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8'));
           const rootImp = lock?.importers?.['.'] ?? {};
-          const overrides = {};
+          const prodPackages = {};
+          const prodSnapshots = {};
+          const visited = new Set();
+          const queue = [];
           for (const section of ['dependencies', 'optionalDependencies']) {
-            for (const [pkg, info] of Object.entries(rootImp[section] ?? {})) {
-              if (info && typeof info.version === 'string') {
-                overrides[pkg] = info.version;
+            for (const [pkgName, info] of Object.entries(rootImp[section] ?? {})) {
+              if (info && typeof info.version === 'string' && info.version.trim()) {
+                queue.push(`${pkgName}@${info.version.trim()}`);
               }
             }
           }
-          assert.ok(overrides.yaml && overrides.zod, 'Missing locked prod overrides in pnpm-lock.yaml');
+          while (queue.length > 0) {
+            const snapKey = queue.shift();
+            if (!snapKey || visited.has(snapKey)) continue;
+            visited.add(snapKey);
+            const atIdx = snapKey.lastIndexOf('@');
+            const parenIdx = snapKey.indexOf('(', Math.max(0, atIdx));
+            const pkgKey = parenIdx >= 0 ? snapKey.slice(0, parenIdx) : snapKey;
+            if (lock.packages?.[pkgKey]) prodPackages[pkgKey] = lock.packages[pkgKey];
+            const snap = lock.snapshots?.[snapKey];
+            if (snap && typeof snap === 'object') {
+              prodSnapshots[snapKey] = snap;
+              for (const section of ['dependencies', 'optionalDependencies']) {
+                for (const [depName, depVer] of Object.entries(snap[section] ?? {})) {
+                  if (typeof depVer === 'string' && depVer.trim()) {
+                    queue.push(`${depName}@${depVer.trim()}`);
+                  }
+                }
+              }
+            }
+          }
+          assert.ok(prodPackages['yaml@2.9.1'] && prodPackages['zod@4.6.7'], 'Missing locked prod entries in pnpm-lock.yaml');
 
           const workspaceYaml = [
             'packages:',
@@ -370,16 +453,27 @@ jobs:
             'nodeLinker: isolated',
             'blockExoticSubdeps: true',
             'minimumReleaseAge: 0',
-            'overrides:',
-            ...Object.entries(overrides).map(([k, v]) => `  "${k}": "${v}"`),
             '',
           ].join('\n');
           fs.writeFileSync(path.join(stageDir, 'pnpm-workspace.yaml'), workspaceYaml, 'utf8');
           fs.writeFileSync(path.join(stageDir, '.npmrc'), 'ignore-scripts=true\n', 'utf8');
+          const stageLock = {
+            lockfileVersion: lock.lockfileVersion,
+            settings: lock.settings,
+            importers: {
+              '.': {
+                ...(rootImp.dependencies ? { dependencies: rootImp.dependencies } : {}),
+                ...(rootImp.optionalDependencies ? { optionalDependencies: rootImp.optionalDependencies } : {}),
+              },
+            },
+            packages: prodPackages,
+            snapshots: prodSnapshots,
+          };
+          fs.writeFileSync(path.join(stageDir, 'pnpm-lock.yaml'), YAML.stringify(stageLock), 'utf8');
           EOF
 
-          pnpm --dir "$STAGE_DIR" install --prod --offline --ignore-scripts --store-dir "$STORE_DIR"
-          rm -f "$STAGE_DIR/pnpm-workspace.yaml" "$STAGE_DIR/.npmrc"
+          pnpm --dir "$STAGE_DIR" install --prod --frozen-lockfile --offline --ignore-scripts --store-dir "$STORE_DIR"
+          rm -f "$STAGE_DIR/pnpm-workspace.yaml" "$STAGE_DIR/.npmrc" "$STAGE_DIR/pnpm-lock.yaml"
 
           STAGE_DIR="$STAGE_DIR" node --input-type=module - <<'EOF'
           import assert from 'node:assert/strict';
