@@ -324,13 +324,14 @@ To keep `J-Sigma` strictly modular, predictable, and `Apache-2.0` pure:
 
 ## J-Tech Ecosystem
 
-Built and maintained in Riyadh, Saudi Arabia under the **`J-Tech`** brand ([starify.thej.sa](https://starify.thej.sa/)). Protected sibling marks under [`TRADEMARKS.md`](TRADEMARKS.md) are **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`**:
+Built and maintained in Riyadh, Saudi Arabia under the **`J-Tech`** brand ([starify.thej.sa](https://starify.thej.sa/)). Protected sibling marks under [`TRADEMARKS.md`](TRADEMARKS.md) are **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Airlock`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`**:
 
 | Project | Role | License |
 | :--- | :--- | :---: |
 | [**`J-TaaC`**](https://github.com/J-Tech-sa/J-TaaC) (`@j-tech-sa/taac*`) | Sovereign runtime protocol (`definePort()` / `defineTool()`), zero-trust capability gates, and reversible execution primitives | `Apache-2.0` |
 | [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`) | Calibrated single-pass System-1 decision control plane, conformal/OOD abstention, and bilingual EN/AR compliance gates | `Apache-2.0` |
 | **`J-Sigma`** (`@j-tech-sa/sigma`) | Sovereign Sigma-to-OCSF compiler, `6`-dialect query translator, and local SQLite/DuckDB/OpenSearch evaluator | `Apache-2.0` |
+| [**`J-Airlock`**](https://github.com/J-Tech-sa/J-Airlock) (`@j-tech-sa/airlock*`) | Bidirectional AI operations airlock, reversible MCP/OpenAPI proxy, and `.jflight` post-quantum custody | `Apache-2.0` |
 | **`J-Tech` Platform** ([starify.thej.sa](https://starify.thej.sa/)) | Sovereign enterprise AI and defensive engineering family (`J-Agent`, `J-Star`, and `J-Cyber` marks per [`TRADEMARKS.md`](TRADEMARKS.md)) | Commercial / Sovereign |
 
 ---
