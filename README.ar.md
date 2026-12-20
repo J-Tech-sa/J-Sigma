@@ -340,13 +340,14 @@ const customRegistry = createDefaultSchemaRegistry().extend({
 
 ## منظومة J-Tech
 
-طُوّرت المنظومة وتُدار من الرياض، المملكة العربية السعودية تحت علامة **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)). العلامات المحمية الشقيقة بموجب [`TRADEMARKS.md`](TRADEMARKS.md) هي **`J-Tech`** و**`J-Sigma`** و**`J-TaaC`** و**`J-Decision`** و**`J-Agent`** و**`J-Star`** و**`J-Cyber`**:
+طُوّرت المنظومة وتُدار من الرياض، المملكة العربية السعودية تحت علامة **`J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)). العلامات المحمية الشقيقة بموجب [`TRADEMARKS.md`](TRADEMARKS.md) هي **`J-Tech`** و**`J-Sigma`** و**`J-TaaC`** و**`J-Decision`** و**`J-Airlock`** و**`J-Agent`** و**`J-Star`** و**`J-Cyber`**:
 
 | المشروع | الدور | الترخيص |
 | :--- | :--- | :---: |
 | [**`J-TaaC`**](https://github.com/J-Tech-sa/J-TaaC) (`@j-tech-sa/taac*`) | بروتوكول التشغيل السيادي (`definePort()` / `defineTool()`) وبوابات الصلاحيات والتنفيذ القابل للتراجع | `Apache-2.0` |
 | [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`) | طبقة التحكم المعايرة للقرارات وحماية الانحراف OOD وبوابات الامتثال العربية والإنجليزية | `Apache-2.0` |
 | **`J-Sigma`** (`@j-tech-sa/sigma`) | مصرّف قواعد Sigma السيادي إلى OCSF ومترجم اللهجات الست ومحرك التقييم المحلي | `Apache-2.0` |
+| [**`J-Airlock`**](https://github.com/J-Tech-sa/J-Airlock) (`@j-tech-sa/airlock*`) | بوابة عمليات الذكاء الاصطناعي ثنائية الاتجاه، وكيل MCP/OpenAPI القابل للتراجع، وسلسلة `.jflight` | `Apache-2.0` |
 | **منصة `J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) | عائلة الهندسة السيادية والأنظمة الدفاعية للمؤسسات (تشمل علامات `J-Agent` و`J-Star` و`J-Cyber` وفق [`TRADEMARKS.md`](TRADEMARKS.md)) | تجاري / سيادي |
 
 ---

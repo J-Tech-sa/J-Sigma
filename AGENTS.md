@@ -96,6 +96,6 @@ Run all repository checks sequentially from the repository root in the order lis
    - Keep all test fixtures and examples `100%` synthetic and anonymized in compliance with **Saudi PDPL Article 29** (`0` real hostnames, user PII, or secrets).
 
 4. **Packaging, Brand Naming & Documentation Hygiene:**
-   - Per [`TRADEMARKS.md`](./TRADEMARKS.md) and [`NOTICE`](./NOTICE), always write all `7` canonical marks — **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** — in **English Latin letters** across code, package metadata, and documentation, with zero private internals disclosed.
+   - Per [`TRADEMARKS.md`](./TRADEMARKS.md) and [`NOTICE`](./NOTICE), always write all `8` canonical marks — **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Airlock`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** — in **English Latin letters** across code, package metadata, and documentation, with zero private internals disclosed.
    - Preserve exact `"files"` allowlist (`["dist", "README.md", "LICENSE", "NOTICE"]`) in [`package.json`](./package.json) with zero `.map` sourcemaps, `src/`, `test/`, or `AGENTS.md` files inside packed `.tgz` tarballs.
    - Keep all Markdown files free of external badge/font CDNs (use local [`brand/assets/`](./brand/assets)), keyboard-shortcut markup or global key listeners, broken relative links, broken TOC anchors, and invalid `json` code fences, and wrap currency strings like `$0.00` in backticks.

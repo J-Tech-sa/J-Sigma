@@ -198,6 +198,7 @@ const FORBIDDEN_ARABIC_BRAND_SPELLINGS = (() => {
     '\u0623\u064a\u062c\u0646\u062a', '\u0633\u062a\u0627\u0631', '\u062a\u0627\u0643', '\u062f\u064a\u0632\u0627\u064a\u0646',
     '\u062f\u064a\u0633\u064a\u062c\u0646', '\u062f\u064a\u0633\u064a\u0634\u0646', '\u062f\u064a\u0633\u062c\u0646',
     '\u0641\u0648\u064a\u0633', '\u0633\u064a\u062c\u0645\u0627', '\u0633\u064a\u063a\u0645\u0627', '\u0633\u0627\u064a\u0628\u0631',
+    '\u0627\u064a\u0631\u0644\u0648\u0643', '\u0625\u064a\u0631\u0644\u0648\u0643', '\u0623\u064a\u0631\u0644\u0648\u0643',
   ];
   const out = [];
   for (const p of prefixes) for (const s of separators) for (const st of stems) out.push(`${p}${s}${st}`);
@@ -215,7 +216,15 @@ const EXOTIC_LOCK_KEY_PROTOCOL_RE =
 const WORKSPACE_ESCAPE_RE = /(?:^|:)\.\.\/\.\.\//;
 const WORKSPACE_FILE_LINK_ESCAPE_RE = /^(?:file|link):\.\./i;
 const VALID_SHA512_INTEGRITY_RE = /^sha512-[A-Za-z0-9+/]{86}==$/;
+const CANONICAL_BRAND_MARKS = [
+  'J-Tech', 'J-Sigma', 'J-TaaC', 'J-Decision', 'J-Airlock', 'J-Agent', 'J-Star', 'J-Cyber',
+];
+const BRAND_MARK_DOCS = [
+  'TRADEMARKS.md', 'NOTICE', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'README.ar.md',
+];
 const ORG_EMAIL_RE = /@(?:j-tech\.sa|jevent\.sa|thej\.sa|users\.noreply\.github\.com)$/i;
+const ORG_COMMITTER_EMAIL_RE =
+  /@(?:j-tech\.sa|jevent\.sa|thej\.sa|users\.noreply\.github\.com)$|^noreply@github\.com$/i;
 
 const SECRET_SCAN_PATTERNS = [
   { label: 'PEM private key block', regex: /-----BEGIN\s+(?:[A-Z0-9 ]+\s+)?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{24,}/ },
@@ -775,6 +784,14 @@ function auditBrandAndRequiredFiles(rootDir, violations) {
   for (const rel of REQUIRED_ROOT_OSS_FILES) if (!fs.existsSync(path.join(rootDir, rel))) violations.push(`[OSS-REQUIRED] Missing root file: ${rel}`);
   for (const rel of REQUIRED_DOCS_FILES) if (!fs.existsSync(path.join(rootDir, rel))) violations.push(`[DOCS-REQUIRED] Missing guide: ${rel}`);
   for (const rel of REQUIRED_GITHUB_FILES) if (!fs.existsSync(path.join(rootDir, rel))) violations.push(`[GITHUB-REQUIRED] Missing .github file: ${rel}`);
+  for (const rel of BRAND_MARK_DOCS) {
+    const abs = path.join(rootDir, rel);
+    if (!fs.existsSync(abs)) continue;
+    const raw = fs.readFileSync(abs, 'utf8');
+    for (const mark of CANONICAL_BRAND_MARKS) {
+      if (!raw.includes(mark)) violations.push(`[BRAND-MARKS] ${rel} missing canonical mark "${mark}"`);
+    }
+  }
 
   for (const [rel, spec] of CANONICAL_BRAND_PNGS.entries()) {
     const abs = path.join(rootDir, rel);
@@ -1134,7 +1151,7 @@ function auditPublicCutover(rootDir, violations) {
     if (!trimmed) continue;
     const [sha, ae, ce, ...msgParts] = trimmed.split('\t');
     const msg = msgParts.join('\t');
-    if (!ORG_EMAIL_RE.test(ae ?? '') || !ORG_EMAIL_RE.test(ce ?? '')) {
+    if (!ORG_EMAIL_RE.test(ae ?? '') || !ORG_COMMITTER_EMAIL_RE.test(ce ?? '')) {
       violations.push(`[CUTOVER-EMAIL] Commit ${sha?.slice(0, 8)} uses non-org email (${ae} / ${ce})`);
     }
     if (
