@@ -31,7 +31,7 @@ To maintain consistent origin attribution and avoid confusion:
 - Always write **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Airlock`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** in **English Latin letters** across all source code, package metadata, documentation, user interfaces (`UIs`), receipts, and logs.
 - Do not use phonetic transliterations, altered hyphenation, or altered capitalization when referring to these marks.
 
-## Permissive & Prohibited Uses
+## Permitted & Prohibited Uses
 
 - **Permitted (Nominative / Descriptive Use):** You may accurately refer to the unmodified upstream project or compatibility with J-Tech packages — for example, *"Built on J-Sigma (`@j-tech-sa/sigma`)"*, *"Forked from J-Tech-sa/J-Sigma"*, or *"Compatible with `J-Sigma` v1.x"* — and you must retain unmodified attribution notices when redistributing source or binaries in accordance with Apache License 2.0 Section 4.
 - **Prohibited Without Written Permission:**

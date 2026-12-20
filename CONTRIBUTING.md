@@ -20,7 +20,7 @@ Thank you for helping improve **`J-Sigma`** (`@j-tech-sa/sigma`)! Every contribu
 
 ## Sequential Verification Commands
 
-Prerequisites: **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`**. Run all `10` checks **sequentially** from the repository root before opening a pull request:
+Prerequisites: **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`**. Run all `11` checks **sequentially** from the repository root before opening a pull request:
 
 | Order | Command | Scope | Pass Requirement |
 | :---: | :--- | :--- | :--- |
@@ -28,18 +28,20 @@ Prerequisites: **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`**. Run all `10` c
 | `2` | `pnpm verify:gates` | Permissive licensing, pure open-core boundary, Markdown/TOC links, and hygiene | `exit 0` (`0` violations) |
 | `3` | `pnpm typecheck` | Strict `tsc --noEmit` across `tsconfig.json` and `tsconfig.test.json` | `exit 0` |
 | `4` | `pnpm build` | Emit `dist/` JavaScript and `.d.ts` declarations (`chmod +x dist/src/core/cli-bin.js`) | `exit 0` |
-| `5` | `pnpm test` | Build + `265` tests across `10` files (`--test-concurrency=1`) under `scripts/wan-egress-guard.mjs` (`0.0 B` WAN egress) | `exit 0` (`0` failures) |
-| `6` | `pnpm lint:boundary` | Verify pure Apache-2.0 open-core boundary (`0` commercial symbols/files) | `exit 0` |
-| `7` | `node dist/src/core/cli-bin.js demo --json` | Run built-in offline synthetic `6`-dialect compilation & evaluation demo | `exit 0` (`ok: true`) |
-| `8` | `pnpm bench:verify` | Verify sealed offline benchmark artifact digests (`benchmarks/results/SHA256SUMS.txt`) | `exit 0` |
-| `9` | `pnpm examples:verify` | Typecheck and execute offline TypeScript SDK & custom dialect examples | `exit 0` |
-| `10` | `pnpm pack:release` | Create and audit deterministic `.tgz` (`dist`, `README.md`, `LICENSE`, `NOTICE`) | `exit 0` (`0` leaks) |
+| `5` | `pnpm lint:file-sizes` | File size limits, `0`-cycle Tarjan DAG, and `.d.ts` hygiene | `exit 0` |
+| `6` | `pnpm test` | Build + `265` tests across `10` files (`--test-concurrency=1`) under `scripts/wan-egress-guard.mjs` (`0.0 B` WAN egress) | `exit 0` (`0` failures) |
+| `7` | `pnpm lint:boundary` | Verify pure Apache-2.0 open-core boundary (`0` commercial symbols/files) | `exit 0` |
+| `8` | `node dist/src/core/cli-bin.js demo --json` | Run built-in offline synthetic `6`-dialect compilation & evaluation demo | `exit 0` (`ok: true`) |
+| `9` | `pnpm bench:verify` | Verify sealed offline benchmark artifact digests (`benchmarks/results/SHA256SUMS.txt`) | `exit 0` |
+| `10` | `pnpm examples:verify` | Typecheck and execute offline TypeScript SDK & custom dialect examples | `exit 0` |
+| `11` | `pnpm pack:release` | Create and audit deterministic `.tgz` (`dist`, `README.md`, `LICENSE`, `NOTICE`) | `exit 0` (`0` leaks) |
 
 ```bash
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm verify:gates
 pnpm typecheck
 pnpm build
+pnpm lint:file-sizes
 pnpm test
 pnpm lint:boundary
 node dist/src/core/cli-bin.js demo --json
