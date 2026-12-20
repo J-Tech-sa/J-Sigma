@@ -3,6 +3,9 @@ contact_links:
   - name: Security Vulnerability (Private Report)
     url: https://github.com/J-Tech-sa/J-Sigma/security/advisories/new
     about: Report regex DoS, SQL injection, query compilation bypass, or dependency vulnerabilities privately.
+  - name: Questions & Community (Discussions)
+    url: https://github.com/J-Tech-sa/J-Sigma/discussions
+    about: Ask architecture, OCSF mapping, or custom dialect questions in GitHub Discussions.
   - name: J-Tech Engineering Portal
     url: https://starify.thej.sa/
     about: Learn more about J-Tech sovereign security engineering platforms.

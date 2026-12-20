@@ -31,5 +31,5 @@ Verify all standing checks from [`AGENTS.md`](../AGENTS.md) sequentially before 
 
 - [ ] **Saudi PDPL Article 29 Synthetic Data:** All added or modified test fixtures, examples, rules, and logs are 100% synthetic and anonymized (`0` real hostnames, user PII, credentials, or secrets).
 - [ ] **Safety Invariants Preserved:** Strictly `?`-parameterized SQL, scriptless OpenSearch DSL, ReDoS bounds, fail-closed unmapped-field checks, and symlink isolation remain intact ([`SECURITY.md`](../SECURITY.md)).
-- [ ] **Brand Naming Compliance:** All `7` canonical marks (`J-Tech`, `J-Sigma`, `J-TaaC`, `J-Decision`, `J-Agent`, `J-Star`, and `J-Cyber`) are written in English Latin letters per [`TRADEMARKS.md`](../TRADEMARKS.md).
+- [ ] **Brand Naming Compliance:** All `8` canonical marks (`J-Tech`, `J-Sigma`, `J-TaaC`, `J-Decision`, `J-Airlock`, `J-Agent`, `J-Star`, and `J-Cyber`) are written in English Latin letters per [`TRADEMARKS.md`](../TRADEMARKS.md).
 - [ ] **Documentation Hygiene:** [`README.md`](../README.md), [`README.ar.md`](../README.ar.md), and [`docs/`](../docs/) (including clickable TOCs) are updated if public APIs, CLI flags, or metrics changed.

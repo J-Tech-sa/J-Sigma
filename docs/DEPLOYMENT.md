@@ -211,6 +211,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm verify:gates
 pnpm typecheck
 pnpm build
+pnpm lint:file-sizes
 pnpm test
 pnpm lint:boundary
 node dist/src/core/cli-bin.js demo --json
