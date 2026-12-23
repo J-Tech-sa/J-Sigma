@@ -345,10 +345,11 @@ jobs:
         run: npm ci --omit=optional --ignore-scripts
 
       - name: Validate rules across all 6 dialects with strict regex portability
-        run: npx --no-install j-sigma validate --rules ./rules --dialect all --strict-regex --json
+        # On npm >= 12, --silent keeps stdout strictly JSON when piping npx output
+        run: npx --silent --no-install j-sigma validate --rules ./rules --dialect all --strict-regex --json
 
       - name: Verify SQLite vs OpenSearch DSL parity on synthetic PDPL Article 29 events
-        run: npx --no-install j-sigma parity-check --rules ./rules --events ./fixtures/synthetic-ocsf.ndjson --engines sqlite,opensearch_dsl --json
+        run: npx --silent --no-install j-sigma parity-check --rules ./rules --events ./fixtures/synthetic-ocsf.ndjson --engines sqlite,opensearch_dsl --json
 ```
 
 ---
@@ -367,7 +368,7 @@ jobs:
 | **Relational, Existence & Nulls (`6`)** | `gt`, `gte`, `lt`, `lte`, `exists`, `neq` | Coerces numeric strings on integer OCSF columns across core and plugin dialects (`dst_port >= 443`); `exists` emits `IS [NOT] NULL` / `exists`; `neq` wraps non-null predicates with null-safe `IS NULL OR NOT (...)` (preserving SQL `NULL` semantics across engines). |
 | **Network CIDR (`1`)** | `cidr` | Supports full IPv4 and compressed/mapped/zone-scoped IPv6 CIDRs via `cidr_match()` (SQLite), compiled exact IPv4/IPv6 regex predicates (DuckDB), OpenSearch `term` CIDR queries + `matchIpCidr()`, `cidrmatch()` (SPL), `ipv4_is_in_range()`/`ipv6_is_in_range()` (KQL), and `INCIDR()` (QRadar AQL). |
 
-> **Unsupported Cross-Field Modifiers:** Cross-column `|fieldref` comparisons are intentionally excluded in `v1.0.0` single-event core and fail closed with `ERR_SIGMA_UNKNOWN_MODIFIER`.
+> **Unsupported Cross-Field Modifiers:** Cross-column `|fieldref` comparisons are intentionally excluded in `1.x` single-event core and fail closed with `ERR_SIGMA_UNKNOWN_MODIFIER`.
 
 ### Windows Subcategory Event-Code Normalization (17 Rules)
 

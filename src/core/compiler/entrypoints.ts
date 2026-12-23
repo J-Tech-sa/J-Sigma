@@ -3,18 +3,22 @@
  * Public YAML-to-SQL / OpenSearch DSL Compilation Entrypoints for `@j-tech-sa/sigma`.
  */
 
+import { compileSigmaRuleWithPluginInternal } from '../dialects/compiler.js';
 import {
-  compileSigmaRuleWithPlugin,
   defineSigmaDialectPlugin,
   type SigmaDialectPlugin,
   type SigmaDialectPluginCompileResult,
 } from '../dialect-plugin.js';
 import { SIGMA_ERROR_CODES, SigmaError } from '../errors.js';
-import { parseValidatedSingleEventRule } from '../lowering.js';
+import { computeBoundedSigmaYamlSha256, parseValidatedSingleEventRule } from '../lowering.js';
 import type { SigmaTargetDialect, SqlDialect } from '../modifiers.js';
-import { assertSafeSqlIdentifier, type SigmaSchemaRegistry } from '../ocsf-mapper.js';
+import {
+  assertSafeSqlIdentifier,
+  DEFAULT_OCSF_EXTENDED_PROFILE,
+  type SigmaSchemaRegistry,
+} from '../ocsf-mapper.js';
 import { getBuiltinDialectPlugin } from '../plugins/index.js';
-import { compileValidatedDetectionRule, resolveTargetDialects } from './sql-compiler.js';
+import { compileValidatedDetectionRuleInternal, resolveTargetDialects } from './sql-compiler.js';
 import type {
   CompiledSigmaRule,
   CompileSigmaOptions,
@@ -30,6 +34,18 @@ export function compileSigmaRule(
   sigmaYaml: string,
   options: CompileSigmaOptions = {},
 ): CompiledSigmaRule {
+  return compileSigmaRuleInternal(sigmaYaml, options, undefined);
+}
+
+/**
+ * Internal counterpart to {@link compileSigmaRule} supporting a precomputed bounded YAML SHA-256 digest
+ * (`undefined` computes it, `string` reuses it, `null` records that the source exceeded bounds or was non-string).
+ */
+export function compileSigmaRuleInternal(
+  sigmaYaml: string,
+  options: CompileSigmaOptions = {},
+  precomputedSourceSha256?: string | null,
+): CompiledSigmaRule {
   const rawTargetDialect =
     options.targetDialect !== undefined
       ? options.targetDialect
@@ -38,6 +54,16 @@ export function compileSigmaRule(
         : 'sqlite';
   const targetDialect = rawTargetDialect as SigmaTargetDialect;
   const rawTableName = options.tableName ?? 'ocsf_events';
+  const sourceSha256 =
+    precomputedSourceSha256 === undefined
+      ? computeBoundedSigmaYamlSha256(sigmaYaml)
+      : (precomputedSourceSha256 ?? undefined);
+  let schemaProfileId: string | undefined;
+  try {
+    schemaProfileId = options.schemaRegistry?.getProfile().id ?? DEFAULT_OCSF_EXTENDED_PROFILE.id;
+  } catch {
+    schemaProfileId = undefined;
+  }
   let title = '';
   let ruleId = '';
 
@@ -48,11 +74,15 @@ export function compileSigmaRule(
       title = t;
       ruleId = id;
     });
-    return compileValidatedDetectionRule(validated, {
-      ...options,
-      targetDialect,
-      tableName: safeTable,
-    });
+    return compileValidatedDetectionRuleInternal(
+      validated,
+      {
+        ...options,
+        targetDialect,
+        tableName: safeTable,
+      },
+      sourceSha256,
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     return {
@@ -70,6 +100,8 @@ export function compileSigmaRule(
       logsource: { ocsfClassUid: 1000 },
       title,
       ruleId,
+      ...(schemaProfileId !== undefined ? { schemaProfileId } : {}),
+      ...(sourceSha256 !== undefined ? { sourceSha256 } : {}),
       isCorrelation: false,
       errors: [msg],
     };
@@ -129,11 +161,17 @@ function compileUnifiedWithPlugin(
   plugin: SigmaDialectPlugin,
   options: CompileSigmaUnifiedOptions,
 ): UnifiedCompiledSigmaRule {
-  const pluginRes = compileSigmaRuleWithPlugin(sigmaYaml, plugin, {
-    ...(options.schemaRegistry !== undefined ? { schemaRegistry: options.schemaRegistry } : {}),
-    ...(options.tableName !== undefined ? { tableName: options.tableName } : {}),
-    ...(options.indexName !== undefined ? { indexName: options.indexName } : {}),
-  });
+  const precomputedSha256 = computeBoundedSigmaYamlSha256(sigmaYaml) ?? null;
+  const pluginRes = compileSigmaRuleWithPluginInternal(
+    sigmaYaml,
+    plugin,
+    {
+      ...(options.schemaRegistry !== undefined ? { schemaRegistry: options.schemaRegistry } : {}),
+      ...(options.tableName !== undefined ? { tableName: options.tableName } : {}),
+      ...(options.indexName !== undefined ? { indexName: options.indexName } : {}),
+    },
+    precomputedSha256,
+  );
 
   if (!pluginRes.valid) {
     return {
@@ -147,6 +185,10 @@ function compileUnifiedWithPlugin(
       logsource: pluginRes.logsource,
       title: pluginRes.title,
       ruleId: pluginRes.ruleId,
+      ...(pluginRes.schemaProfileId !== undefined
+        ? { schemaProfileId: pluginRes.schemaProfileId }
+        : {}),
+      ...(pluginRes.sourceSha256 !== undefined ? { sourceSha256: pluginRes.sourceSha256 } : {}),
       isCorrelation: false,
       errors: pluginRes.errors,
       pluginResult: pluginRes,
@@ -154,13 +196,17 @@ function compileUnifiedWithPlugin(
     };
   }
 
-  const regexCheck = compileSigmaRule(sigmaYaml, {
-    targetDialect: 'sqlite',
-    ...(options.schemaRegistry !== undefined ? { schemaRegistry: options.schemaRegistry } : {}),
-    ...(options.strictRegexCompatibility !== undefined
-      ? { strictRegexCompatibility: options.strictRegexCompatibility }
-      : {}),
-  });
+  const regexCheck = compileSigmaRuleInternal(
+    sigmaYaml,
+    {
+      targetDialect: 'sqlite',
+      ...(options.schemaRegistry !== undefined ? { schemaRegistry: options.schemaRegistry } : {}),
+      ...(options.strictRegexCompatibility !== undefined
+        ? { strictRegexCompatibility: options.strictRegexCompatibility }
+        : {}),
+    },
+    precomputedSha256,
+  );
 
   const strictFailed = Boolean(options.strictRegexCompatibility && !regexCheck.valid);
   return {
@@ -174,6 +220,12 @@ function compileUnifiedWithPlugin(
     logsource: pluginRes.logsource,
     title: pluginRes.title,
     ruleId: pluginRes.ruleId,
+    ...(!strictFailed && pluginRes.tags !== undefined ? { tags: pluginRes.tags } : {}),
+    ...(!strictFailed && pluginRes.level !== undefined ? { level: pluginRes.level } : {}),
+    ...(pluginRes.schemaProfileId !== undefined
+      ? { schemaProfileId: pluginRes.schemaProfileId }
+      : {}),
+    ...(pluginRes.sourceSha256 !== undefined ? { sourceSha256: pluginRes.sourceSha256 } : {}),
     isCorrelation: false,
     errors: strictFailed ? regexCheck.errors : pluginRes.errors,
     pluginResult: pluginRes,
@@ -232,6 +284,12 @@ export function compileSigma(
         logsource: coreRes.logsource,
         title: coreRes.title,
         ruleId: coreRes.ruleId,
+        ...(coreRes.valid && coreRes.tags !== undefined ? { tags: coreRes.tags } : {}),
+        ...(coreRes.valid && coreRes.level !== undefined ? { level: coreRes.level } : {}),
+        ...(coreRes.schemaProfileId !== undefined
+          ? { schemaProfileId: coreRes.schemaProfileId }
+          : {}),
+        ...(coreRes.sourceSha256 !== undefined ? { sourceSha256: coreRes.sourceSha256 } : {}),
         isCorrelation: false,
         errors: coreRes.errors,
         coreResult: coreRes,

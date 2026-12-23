@@ -29,7 +29,7 @@ Prerequisites: **Node.js `>= 22.18.0`** and **`pnpm >= 10.0.0`**. Run all `11` c
 | `3` | `pnpm typecheck` | Strict `tsc --noEmit` across `tsconfig.json` and `tsconfig.test.json` | `exit 0` |
 | `4` | `pnpm build` | Emit `dist/` JavaScript and `.d.ts` declarations (`chmod +x dist/src/core/cli-bin.js`) | `exit 0` |
 | `5` | `pnpm lint:file-sizes` | File size limits, `0`-cycle Tarjan DAG, and `.d.ts` hygiene | `exit 0` |
-| `6` | `pnpm test` | Build + `265` tests across `10` files (`--test-concurrency=1`) under `scripts/wan-egress-guard.mjs` (`0.0 B` WAN egress) | `exit 0` (`0` failures) |
+| `6` | `pnpm test` | Build + `272` tests across `11` files (`--test-concurrency=1`) under `scripts/wan-egress-guard.mjs` (`0.0 B` WAN egress) | `exit 0` (`0` failures) |
 | `7` | `pnpm lint:boundary` | Verify pure Apache-2.0 open-core boundary (`0` commercial symbols/files) | `exit 0` |
 | `8` | `node dist/src/core/cli-bin.js demo --json` | Run built-in offline synthetic `6`-dialect compilation & evaluation demo | `exit 0` (`ok: true`) |
 | `9` | `pnpm bench:verify` | Verify sealed offline benchmark artifact digests (`benchmarks/results/SHA256SUMS.txt`) | `exit 0` |

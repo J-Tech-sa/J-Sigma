@@ -8,7 +8,7 @@ import type { SigmaTargetDialect, SqlBindParam, SqlDialect } from '../modifiers.
 import type { NormalizedLogsource } from '../ocsf-mapper.js';
 import type { OpenSearchDslQuery, RegexCompatibilityIssue } from '../opensearch-dsl/types.js';
 import type { SigmaSchemaRegistry } from '../schema-registry.js';
-import type { SigmaScalar } from '../schema.js';
+import type { SigmaRuleLevel, SigmaScalar } from '../schema.js';
 
 /**
  * Configuration options for {@link compileSigmaRule} and {@link compileValidatedDetectionRule}.
@@ -60,6 +60,14 @@ export interface CompiledSigmaRule {
   readonly logsource: NormalizedLogsource;
   readonly title: string;
   readonly ruleId: string;
+  /** Optional frozen copy of validated Sigma rule `tags` (omitted when absent or invalid). */
+  readonly tags?: readonly string[] | undefined;
+  /** Optional validated Sigma rule severity `level` (omitted when absent or invalid). */
+  readonly level?: SigmaRuleLevel | undefined;
+  /** Active OCSF schema profile identifier used during compilation (when resolved). */
+  readonly schemaProfileId?: string | undefined;
+  /** Lowercase SHA-256 hex digest of the bounded input Sigma YAML source (when bounded). */
+  readonly sourceSha256?: string | undefined;
   /**
    * External Evaluator Extension Seam: optional flag allowing external engines to
    * distinguish multi-event correlation outputs (`true`) from core single-event rules (`false`).
@@ -128,6 +136,14 @@ export interface UnifiedCompiledSigmaRule {
   readonly title: string;
   /** Rule `id`, `name`, or `title` parsed from YAML (or `''` on early failure). */
   readonly ruleId: string;
+  /** Optional frozen copy of validated Sigma rule `tags` (omitted when absent or invalid). */
+  readonly tags?: readonly string[] | undefined;
+  /** Optional validated Sigma rule severity `level` (omitted when absent or invalid). */
+  readonly level?: SigmaRuleLevel | undefined;
+  /** Active OCSF schema profile identifier used during compilation (when resolved). */
+  readonly schemaProfileId?: string | undefined;
+  /** Lowercase SHA-256 hex digest of the bounded input Sigma YAML source (when bounded). */
+  readonly sourceSha256?: string | undefined;
   /** Always `false` in pure single-event `@j-tech-sa/sigma` core compilation. */
   readonly isCorrelation: false;
   /** Fail-closed `ERR_SIGMA_*` diagnostics when {@link valid} is `false`. */

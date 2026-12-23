@@ -11,11 +11,30 @@ import {
   type NormalizedLogsource,
 } from './ocsf-mapper.js';
 import {
+  MAX_SIGMA_YAML_BYTES,
   parseYamlDocuments,
   type SigmaDetectionRule,
   validateDetectionRuleObject,
 } from './schema.js';
 import type { SigmaSchemaProfile } from './schema-registry.js';
+import { sha256Hex } from './sha256.js';
+
+const UTF8_TEXT_ENCODER = new TextEncoder();
+
+/**
+ * Computes the lowercase SHA-256 hex digest of a Sigma YAML string when it is a string
+ * within {@link MAX_SIGMA_YAML_BYTES} UTF-8 bytes; returns `undefined` otherwise.
+ */
+export function computeBoundedSigmaYamlSha256(sigmaYaml: unknown): string | undefined {
+  if (typeof sigmaYaml !== 'string' || sigmaYaml.length > MAX_SIGMA_YAML_BYTES) {
+    return undefined;
+  }
+  const bytes = UTF8_TEXT_ENCODER.encode(sigmaYaml);
+  if (bytes.byteLength > MAX_SIGMA_YAML_BYTES) {
+    return undefined;
+  }
+  return sha256Hex(bytes);
+}
 
 /**
  * Parses a single-event Sigma YAML string, extracts header metadata (`title`, `ruleId`),
