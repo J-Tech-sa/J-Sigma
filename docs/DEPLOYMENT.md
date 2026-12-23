@@ -65,7 +65,7 @@ For resource-constrained endpoints or environments that do not need native DuckD
 pnpm pack:release
 
 # 2. Verify SHA-256 digest against .tarballs/manifest.json before air-gap transfer
-sha256sum .tarballs/j-tech-sa-sigma-1.0.0.tgz
+sha256sum .tarballs/j-tech-sa-sigma-1.1.0.tgz
 node -e "const m=JSON.parse(require('node:fs').readFileSync('.tarballs/manifest.json','utf8')); console.log(m.filename, m.sizeBytes, m.sha256);"
 ```
 
@@ -75,10 +75,10 @@ Install the verified `.tgz` into an air-gapped consumer workspace without networ
 
 ```bash
 # Full offline install from local .tarballs/ archive
-npm install --offline --ignore-scripts ./.tarballs/j-tech-sa-sigma-1.0.0.tgz
+npm install --offline --ignore-scripts ./.tarballs/j-tech-sa-sigma-1.1.0.tgz
 
 # SQLite-only offline install (omitting optional @duckdb/node-api)
-npm install --offline --omit=optional --ignore-scripts ./.tarballs/j-tech-sa-sigma-1.0.0.tgz
+npm install --offline --omit=optional --ignore-scripts ./.tarballs/j-tech-sa-sigma-1.1.0.tgz
 ```
 
 - **With `pnpm` (isolated offline store + pinned `pnpm-workspace.yaml` overrides):**
@@ -90,7 +90,7 @@ nodeLinker: isolated
 blockExoticSubdeps: true
 minimumReleaseAge: 0
 overrides:
-  "@j-tech-sa/sigma": "file:./.tarballs/j-tech-sa-sigma-1.0.0.tgz"
+  "@j-tech-sa/sigma": "file:./.tarballs/j-tech-sa-sigma-1.1.0.tgz"
   "yaml": "2.9.1"
   "zod": "4.6.7"
   "@duckdb/node-api": "2.0.1-r.1"
@@ -129,14 +129,14 @@ pnpm install --offline --ignore-scripts --no-optional --store-dir <store>
 
 Run via `node dist/src/core/cli-bin.js <command>` (or `j-sigma <command>` when linked via `bin`; programmatic callers can import `runSigmaCli` from `@j-tech-sa/sigma`).
 
-**Global Flags:** `-h` / `--help` prints full CLI usage and exits `0`; `-v` / `-V` / `--version` prints the package version (`1.0.0`) and exits `0` (trailing arguments after global flags fail closed with `ERR_CLI_ARGS`, exit `2`). Both `compile` and `explain` enforce strict mutual exclusion between `--rule` and `--stdin` (`ERR_CLI_ARGS`, exit `2`), and `eval` / `parity-check` stream `--events` NDJSON line-by-line across all `3` engines (including `InMemoryOpenSearchDslEngine.evaluateBatchStream()`) with exact `ERR_CLI_IO` line diagnostics.
+**Global Flags:** `-h` / `--help` prints full CLI usage and exits `0`; `-v` / `-V` / `--version` prints the package version (`1.1.0`) and exits `0` (trailing arguments after global flags fail closed with `ERR_CLI_ARGS`, exit `2`). Both `compile` and `explain` enforce strict mutual exclusion between `--rule` and `--stdin` (`ERR_CLI_ARGS`, exit `2`), and `eval` / `parity-check` stream `--events` NDJSON line-by-line across all `3` engines (including `InMemoryOpenSearchDslEngine.evaluateBatchStream()`) with exact `ERR_CLI_IO` line diagnostics.
 
 | Subcommand | Required Flags | Optional Flags | Output |
 | :--- | :--- | :--- | :--- |
 | `dialects` | — | `--json` | Lists core (`sqlite`, `duckdb`, `opensearch_dsl`) and plugin dialects (`splunk_spl`, `sentinel_kql`, `qradar_aql`) |
 | `validate` | `--rules <file-or-dir>` | `--dialect <dialect\|all>` (single dialect or `'all'` `6` dialects; default `sqlite`), `--schema <extended\|legacy29>`, `--allow-partial`, `--strict-regex`, `--json` | Validates YAML syntax, schema compliance, and single- or multi-dialect compilation (`byDialect` summary on `all`) |
-| `compile` | `--rule <file>` or `--stdin` | `[--dialect <dialect>]` (all `6` built-in dialects; default `sqlite`), `--table <name>`, `--index <name>`, `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Emits parameterized SQL, OpenSearch DSL JSON, or SPL/KQL/AQL query (`--json` always includes unified `.query` and `.dialect` fields) |
-| `explain` | `--rule <file>` or `--stdin` | `[--dialect <dialect>]` (all `6` built-in dialects; default `sqlite`), `--table <name>`, `--index <name>`, `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Reports `logsource`, `referencedFields`, `paramCount`, `params`, regex compatibility `warnings`, and compiled query |
+| `compile` | `--rule <file>` or `--stdin` | `[--dialect <dialect>]` (all `6` built-in dialects; default `sqlite`), `--table <name>`, `--index <name>`, `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Emits parameterized SQL, OpenSearch DSL JSON, or SPL/KQL/AQL query (`--json` includes unified `.query`, `.dialect`, `schemaProfileId`, bounded `sourceSha256`, and optional `tags`/`level` when present and `valid: true`) |
+| `explain` | `--rule <file>` or `--stdin` | `[--dialect <dialect>]` (all `6` built-in dialects; default `sqlite`), `--table <name>`, `--index <name>`, `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Reports `logsource`, `referencedFields`, `paramCount`, `params`, regex compatibility `warnings`, `schemaProfileId`, bounded `sourceSha256`, optional `tags`/`level` (omitted when absent or `valid: false`), and compiled query |
 | `eval` | `--rules <path>`, `--events <ndjson>` | `--engine <sqlite\|duckdb\|opensearch_dsl>` (default `sqlite`), `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Loads synthetic NDJSON OCSF events and evaluates valid rules in batch |
 | `parity-check` | `--rules <file-or-dir>`, `--events <ndjson>` | `--engines sqlite,opensearch_dsl[,duckdb]` (default `sqlite,opensearch_dsl`), `--schema <extended\|legacy29>`, `--strict-regex`, `--json` | Compares match counts across local engines (`exit 1` on any mismatch) |
 | `demo` | — | `--json` | Runs built-in offline synthetic Sigma compilation and evaluation demo (`0.0 B` WAN egress) |

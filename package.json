@@ -1,6 +1,6 @@
 {
   "name": "@j-tech-sa/sigma",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "J-Sigma — Sovereign Apache-2.0 Sigma-to-OCSF Compiler, 6-Dialect Query Translator & Local SQLite/DuckDB/OpenSearch Evaluator",
   "author": "J-Tech (Saudi Arabia)",
   "license": "Apache-2.0",

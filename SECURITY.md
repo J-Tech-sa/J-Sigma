@@ -10,8 +10,9 @@
 
 | Version | Security Support | Release State |
 | :--- | :--- | :--- |
-| **`1.0.x`** | Supported | Current release baseline (`Apache-2.0`) |
-| **`< 1.0.0`** | Unsupported | Pre-release; upgrade to `1.0.x` |
+| **`1.1.x`** | Supported | Current release baseline (`Apache-2.0`) |
+| **`1.0.x`** | Supported | Previous `1.x` release (`Apache-2.0`) |
+| **`< 1.0.0`** | Unsupported | Pre-release; upgrade to `1.1.x` |
 
 ---
 

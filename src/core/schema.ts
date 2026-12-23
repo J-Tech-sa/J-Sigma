@@ -101,6 +101,16 @@ const YamlDateSchema = z.union([
 ]);
 
 /**
+ * Canonical severity levels permitted on a Sigma detection rule `level` field.
+ */
+export const SIGMA_RULE_LEVELS = ['informational', 'low', 'medium', 'high', 'critical'] as const;
+
+/**
+ * Union of canonical Sigma detection rule severity levels.
+ */
+export type SigmaRuleLevel = (typeof SIGMA_RULE_LEVELS)[number];
+
+/**
  * Strict JIT-less Zod schema validating single-event Sigma YAML detection rules.
  */
 export const SigmaDetectionRuleSchema = z
@@ -178,7 +188,7 @@ export const SigmaDetectionRuleSchema = z
         }
       }),
     falsepositives: z.array(z.string().max(2048)).optional(),
-    level: z.enum(['informational', 'low', 'medium', 'high', 'critical']).optional(),
+    level: z.enum(SIGMA_RULE_LEVELS).optional(),
     fields: z.array(z.string().max(256)).optional(),
     license: z.string().max(256).optional(),
     scope: z.array(z.string().max(256)).optional(),

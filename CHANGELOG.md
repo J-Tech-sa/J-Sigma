@@ -5,6 +5,26 @@ All notable changes to **`J-Sigma`** (`@j-tech-sa/sigma`) will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- **Pure-JS FIPS 180-4 SHA-256 Helper (`src/core/sha256.ts`):** Adds internal zero-import `sha256Hex(input: string | Uint8Array): string` (no Node built-ins or host globals, not re-exported from public barrels) streaming full 64-byte blocks with non-mutating tail padding and `> 512 MiB`-safe bit-length encoding inside the pure `./compiler` graph (`66` emitted `.js` / `68` reachable TS modules).
+- **Canonical Rule Severity Export (`SIGMA_RULE_LEVELS` / `SigmaRuleLevel`):** Exports `SIGMA_RULE_LEVELS` (`['informational', 'low', 'medium', 'high', 'critical']`) and `SigmaRuleLevel` from `src/core/schema.ts` and reuses them in `SigmaDetectionRuleSchema`.
+- **Optional Rule Metadata & Provenance Fields (`tags`, `level`, `schemaProfileId`, `sourceSha256`):** Propagates `4` optional `readonly` fields across `CompiledSigmaRule`, `SigmaDialectPluginCompileResult`, and `UnifiedCompiledSigmaRule` (`tags` returned as a frozen defensive copy, preserving `tags: []` distinctly from omitted; `sourceSha256` computed via bounded `computeBoundedSigmaYamlSha256` with `<= 262,144` UTF-8-byte short-circuiting; `schemaProfileId` reflecting active profile ID). On every `valid: false` outcome (including `strictRegexCompatibility: true` plugin failures), `tags` and `level` are omitted fail-closed while preserving `schemaProfileId` and bounded `sourceSha256` when available.
+- **CLI `compile --json` and `explain --json` Propagation:** Propagates `tags`, `level`, `schemaProfileId`, and `sourceSha256` across all `6` dialects (omitting absent keys and stripping `tags`/`level` fail-closed on `valid: false`, including `--strict-regex` failures).
+- **Behavioral Test Coverage (`test/sha256-and-rule-metadata.test.ts`):** Expands the offline zero-WAN test suite to **`272` passing tests across `11` test files**, verifying FIPS 180-4 vectors, single-hash reuse, metadata immutability, fail-closed `valid: false` omission, stripped-globals `./compiler` purity, CLI JSON contract, and evaluator backward compatibility (preserving the `5`-field External Evaluator Extension Seam).
+
+### Changed
+
+- **Single-Hash Reuse Across Unified Plugin & CLI Paths:** Eliminates duplicate SHA-256 hashing in `compileUnifiedWithPlugin` (`src/core/compiler/entrypoints.ts`) and `compileRuleForTargetOrPlugin` (`src/core/cli/io.ts`) via internal precomputed-hash delegates (`compileSigmaRuleInternal`, `compileSigmaRuleWithPluginInternal`, `compileValidatedDetectionRuleInternal`).
+- **Modular DAG & Documentation Refresh:** Updates module counts to **`87` acyclic TypeScript files** (`13` `<= 60`-LOC facades = `4` entrypoints + `9` thin `src/core/` facades), refreshes `README.md`, `README.ar.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/DIALECT-PLUGINS-AND-TROUBLESHOOTING.md`, and `docs/BENCHMARKS.md` (including `--silent` `npx` guidance for strict JSON piping on `npm >= 12` and concise Pike VM summary trimming linking `SECURITY.md`).
+- **Re-Sealed `6`-Suite Schema `2.0.0` Offline Benchmarks (`benchmarks/results/SHA256SUMS.txt`):** Re-sealed at `gitCommitSha: dd8298bdf081667c7d849045b0630408c20a32c0` (`0.0 B` WAN egress, `0.0 MiB` GPU VRAM, `maxCvPct: 10.98% <= 15.0%`):
+  - **Suite 1 (`c0` & `c0-7`):** `105.39 ms` `cliVersionColdStart` `p50` (`0 B` stderr on `c0-7`; `117.81 ms` on `c0`), `115.23 ms` `esmImportAndFirst6DialectCompile` `p50`, and `7,445.34`–`8,470.61 compiles/s` `p50` `6`-dialect compilation (`c0-7`; `7,984.80` combined).
+  - **Suite 2 (BYO `SigmaHQ` `3,163` single-event rules):** **`3,154 / 3,163` (`99.72%`)** across `5` dialects (`3,572.12`–`3,631.09 rules/s` `p50`), **`3,149 / 3,163` (`99.56%`)** on `opensearch_dsl` (`3,393.59 rules/s` `p50`, `295.73 MiB` peak RSS).
+  - **Suite 3 (SQLite vs. DuckDB scaling & parity):** **`100%` exact SHA-256 match-set parity (`6 / 6` points)** on `c0` & `c0-7`; `100k × 100` (`c0-7`) DuckDB **`630,042.70 ev/s`** (`487.02 MiB`) vs. SQLite **`95,181.89 ev/s`** (`412.43 MiB`) = **`6.619x` speedup** (`3.242x` max on `c0`); `100k × 1,500` DuckDB (`256MB` cap): `15,451.78 ev/s` (`c0`) -> `30,525.62 ev/s` (`c0-7`, `1.976x`).
+  - **Suite 4 (Adversarial ReDoS, WAN & `--omit=optional`):** `7 / 7` ReDoS patterns rejected (`0.1731 ms` single-call `p99`, `1.1543 ms` max), `12 / 12` network surfaces blocked (`0 B` WAN), and `43.12%` peak RSS reduction (`140.27 -> 79.78 MiB`, `61,940 KiB` saved, `1.745x` faster cold start) in SQLite-only mode.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

@@ -20,6 +20,7 @@ import {
 } from '../modifiers.js';
 import {
   assertSafeSqlIdentifier,
+  DEFAULT_OCSF_EXTENDED_PROFILE,
   EXTENDED_KEYWORD_SEARCH_COLUMNS,
   normalizeLogsource,
   type SigmaSchemaRegistry,
@@ -204,6 +205,17 @@ export function compileValidatedDetectionRule(
   rule: SigmaDetectionRule,
   options: CompileSigmaOptions,
 ): CompiledSigmaRule {
+  return compileValidatedDetectionRuleInternal(rule, options);
+}
+
+/**
+ * Internal counterpart to {@link compileValidatedDetectionRule} accepting an optional precomputed source SHA-256 digest.
+ */
+export function compileValidatedDetectionRuleInternal(
+  rule: SigmaDetectionRule,
+  options: CompileSigmaOptions,
+  sourceSha256?: string,
+): CompiledSigmaRule {
   const { targetDialect, sqlDialect } = resolveTargetDialects(options);
   const tableName = assertSafeSqlIdentifier(options.tableName ?? 'ocsf_events', 'tableName');
   const schemaRegistry = options.schemaRegistry;
@@ -376,6 +388,10 @@ export function compileValidatedDetectionRule(
     logsource,
     title: rule.title,
     ruleId: rule.id ?? rule.name ?? rule.title,
+    ...(rule.tags !== undefined ? { tags: Object.freeze([...rule.tags]) } : {}),
+    ...(rule.level !== undefined ? { level: rule.level } : {}),
+    schemaProfileId: profile?.id ?? DEFAULT_OCSF_EXTENDED_PROFILE.id,
+    ...(sourceSha256 !== undefined ? { sourceSha256 } : {}),
     isCorrelation: false,
     nullPredicateIssues,
     regexCompatibilityWarnings,

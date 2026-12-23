@@ -6,12 +6,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { type CompiledSigmaRule, compileSigmaRule } from '../compiler.js';
-import {
-  compileSigmaRuleWithPlugin,
-  type SigmaDialectPluginCompileResult,
-} from '../dialect-plugin.js';
+import type { CompiledSigmaRule } from '../compiler.js';
+import { compileSigmaRuleInternal } from '../compiler/entrypoints.js';
+import type { SigmaDialectPluginCompileResult } from '../dialect-plugin.js';
+import { compileSigmaRuleWithPluginInternal } from '../dialects/compiler.js';
 import type { OcsfEventRecord } from '../engines/shared.js';
+import { computeBoundedSigmaYamlSha256 } from '../lowering.js';
 import type { SigmaTargetDialect } from '../modifiers.js';
 import type { RegexCompatibilityIssue } from '../opensearch-dsl.js';
 import { getBuiltinDialectPlugin } from '../plugins/index.js';
@@ -263,7 +263,7 @@ export function compileRuleForTargetOrPlugin(
 ): TargetOrPluginCompileResult {
   const { dialect, schemaRegistry, strictRegex, tableName, indexName, includeWarnings } = options;
   if (isCoreDialect(dialect)) {
-    const res = compileSigmaRule(sigmaYaml, {
+    const res = compileSigmaRuleInternal(sigmaYaml, {
       targetDialect: dialect,
       schemaRegistry,
       ...(tableName ? { tableName } : {}),
@@ -281,21 +281,32 @@ export function compileRuleForTargetOrPlugin(
     throw new CliError(`ERR_CLI_UNKNOWN_DIALECT: Unknown dialect '${dialect}'`, 2);
   }
 
-  let finalRes = compileSigmaRuleWithPlugin(sigmaYaml, plugin, {
-    schemaRegistry,
-    ...(tableName ? { tableName } : {}),
-    ...(indexName ? { indexName } : {}),
-  });
+  const precomputedSha256 = computeBoundedSigmaYamlSha256(sigmaYaml) ?? null;
+  let finalRes = compileSigmaRuleWithPluginInternal(
+    sigmaYaml,
+    plugin,
+    {
+      schemaRegistry,
+      ...(tableName ? { tableName } : {}),
+      ...(indexName ? { indexName } : {}),
+    },
+    precomputedSha256,
+  );
   let warnings: readonly RegexCompatibilityIssue[] = [];
   if (finalRes.valid && (strictRegex || includeWarnings)) {
-    const regexCheck = compileSigmaRule(sigmaYaml, {
-      targetDialect: 'sqlite',
-      schemaRegistry,
-      ...(strictRegex ? { strictRegexCompatibility: true } : {}),
-    });
+    const regexCheck = compileSigmaRuleInternal(
+      sigmaYaml,
+      {
+        targetDialect: 'sqlite',
+        schemaRegistry,
+        ...(strictRegex ? { strictRegexCompatibility: true } : {}),
+      },
+      precomputedSha256,
+    );
     warnings = regexCheck.regexCompatibilityWarnings ?? [];
     if (strictRegex && !regexCheck.valid) {
-      finalRes = { ...finalRes, valid: false, errors: regexCheck.errors };
+      const { tags: _omittedTags, level: _omittedLevel, ...rest } = finalRes;
+      finalRes = { ...rest, valid: false, errors: regexCheck.errors };
     }
   }
 

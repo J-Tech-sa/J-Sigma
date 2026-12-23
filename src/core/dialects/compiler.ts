@@ -6,6 +6,7 @@
 import { parseCondition } from '../condition-parser.js';
 import { SIGMA_ERROR_CODES, SigmaError } from '../errors.js';
 import {
+  computeBoundedSigmaYamlSha256,
   lowerConditionAst,
   parseValidatedSingleEventRule,
   resolveLogsourceFilterPlan,
@@ -20,6 +21,7 @@ import {
 } from '../modifiers.js';
 import {
   assertSafeSqlIdentifier,
+  DEFAULT_OCSF_EXTENDED_PROFILE,
   EXTENDED_KEYWORD_SEARCH_COLUMNS,
   normalizeLogsource,
 } from '../ocsf-mapper.js';
@@ -381,6 +383,29 @@ export function compileSigmaRuleWithPlugin(
   plugin: SigmaDialectPlugin,
   options: SigmaCompileWithPluginOptions = {},
 ): SigmaDialectPluginCompileResult {
+  return compileSigmaRuleWithPluginInternal(sigmaYaml, plugin, options, undefined);
+}
+
+/**
+ * Internal counterpart to {@link compileSigmaRuleWithPlugin} supporting a precomputed bounded YAML SHA-256 digest
+ * (`undefined` computes it, `string` reuses it, `null` records that the source exceeded bounds or was non-string).
+ */
+export function compileSigmaRuleWithPluginInternal(
+  sigmaYaml: string,
+  plugin: SigmaDialectPlugin,
+  options: SigmaCompileWithPluginOptions = {},
+  precomputedSourceSha256?: string | null,
+): SigmaDialectPluginCompileResult {
+  const sourceSha256 =
+    precomputedSourceSha256 === undefined
+      ? computeBoundedSigmaYamlSha256(sigmaYaml)
+      : (precomputedSourceSha256 ?? undefined);
+  let schemaProfileId: string | undefined;
+  try {
+    schemaProfileId = options.schemaRegistry?.getProfile().id ?? DEFAULT_OCSF_EXTENDED_PROFILE.id;
+  } catch {
+    schemaProfileId = undefined;
+  }
   let title = '';
   let ruleId = '';
   try {
@@ -411,6 +436,10 @@ export function compileSigmaRuleWithPlugin(
       queryLanguage: plugin.queryLanguage,
       title: rule.title,
       ruleId: rule.id ?? rule.name ?? rule.title,
+      ...(rule.tags !== undefined ? { tags: Object.freeze([...rule.tags]) } : {}),
+      ...(rule.level !== undefined ? { level: rule.level } : {}),
+      ...(schemaProfileId !== undefined ? { schemaProfileId } : {}),
+      ...(sourceSha256 !== undefined ? { sourceSha256 } : {}),
       query: out.query,
       params: out.params,
       paramCount: out.params.length,
@@ -427,6 +456,8 @@ export function compileSigmaRuleWithPlugin(
       queryLanguage: plugin.queryLanguage,
       title,
       ruleId,
+      ...(schemaProfileId !== undefined ? { schemaProfileId } : {}),
+      ...(sourceSha256 !== undefined ? { sourceSha256 } : {}),
       query: '',
       params: [],
       paramCount: 0,

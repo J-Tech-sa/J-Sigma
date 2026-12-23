@@ -8,7 +8,7 @@ import { SIGMA_ERROR_CODES, SigmaError } from '../errors.js';
 import type { WildcardToken } from '../modifiers.js';
 import type { NormalizedLogsource, SigmaSchemaRegistry } from '../ocsf-mapper.js';
 import type { SigmaResolvedFieldTarget } from '../schema-registry.js';
-import type { SigmaDetectionRule, SigmaScalar } from '../schema.js';
+import type { SigmaDetectionRule, SigmaRuleLevel, SigmaScalar } from '../schema.js';
 
 /**
  * Execution context supplied to {@link SigmaDialectPlugin.compileDetectionRule}.
@@ -61,6 +61,14 @@ export interface SigmaDialectPluginCompileResult {
   readonly queryLanguage: string;
   readonly title: string;
   readonly ruleId: string;
+  /** Optional frozen copy of validated Sigma rule `tags` (omitted when absent or invalid). */
+  readonly tags?: readonly string[] | undefined;
+  /** Optional validated Sigma rule severity `level` (omitted when absent or invalid). */
+  readonly level?: SigmaRuleLevel | undefined;
+  /** Active OCSF schema profile identifier used during compilation (when resolved). */
+  readonly schemaProfileId?: string | undefined;
+  /** Lowercase SHA-256 hex digest of the bounded input Sigma YAML source (when bounded). */
+  readonly sourceSha256?: string | undefined;
   readonly query: string;
   readonly params: readonly SigmaScalar[];
   readonly paramCount: number;
