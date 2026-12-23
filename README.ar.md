@@ -352,10 +352,11 @@ const customRegistry = createDefaultSchemaRegistry().extend({
 | المشروع | الدور | الترخيص |
 | :--- | :--- | :---: |
 | [**`J-TaaC`**](https://github.com/J-Tech-sa/J-TaaC) (`@j-tech-sa/taac*`) | بروتوكول التشغيل السيادي (`definePort()` / `defineTool()`) وبوابات الصلاحيات والتنفيذ القابل للتراجع | `Apache-2.0` |
-| [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`) | طبقة التحكم المعايرة للقرارات وحماية الانحراف OOD وبوابات الامتثال العربية والإنجليزية | `Apache-2.0` |
+| [**`J-Decision`**](https://github.com/J-Tech-sa/J-Decision) (`@j-tech-sa/decision*`، `j-decision`) | طبقة التحكم المعايرة للقرارات وحماية الانحراف OOD وبوابات الامتثال العربية والإنجليزية | `Apache-2.0` |
 | **`J-Sigma`** (`@j-tech-sa/sigma`) | مصرّف قواعد Sigma السيادي إلى OCSF ومترجم اللهجات الست ومحرك التقييم المحلي | `Apache-2.0` |
 | [**`J-Airlock`**](https://github.com/J-Tech-sa/J-Airlock) (`@j-tech-sa/airlock*`) | بوابة عمليات الذكاء الاصطناعي ثنائية الاتجاه، وكيل MCP/OpenAPI القابل للتراجع، وسلسلة `.jflight` | `Apache-2.0` |
-| **منصة `J-Tech`** ([starify.thej.sa](https://starify.thej.sa/)) | عائلة الهندسة السيادية والأنظمة الدفاعية للمؤسسات (تشمل علامات `J-Agent` و`J-Star` و`J-Cyber` وفق [`TRADEMARKS.md`](TRADEMARKS.md)) | تجاري / سيادي |
+| [**`J-Agent`**](https://starify.thej.sa/) *(مدعوم بمحرك `J-Star`)* | منصة الذكاء الاصطناعي السيادية للمؤسسات (`الكائن التقني`) المبنية على أسس `J-Tech` مفتوحة المصدر | تجاري |
+| [**`J-Cyber`**](https://starify.thej.sa/) | منصة التحكم السيادية لعمليات الأمن السيبراني المستفيدة من `@j-tech-sa/sigma` محلياً مع قدرات الارتباط المؤسسية | تجاري |
 
 ---
 

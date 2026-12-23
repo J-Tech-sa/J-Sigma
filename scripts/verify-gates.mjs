@@ -179,6 +179,10 @@ const FORBIDDEN_WAVE_GOV_RE = new RegExp(
     `|\\b${['STOPPED_', 'AT_', 'CP'].join('')}\\w*\\b`,
   'i',
 );
+const FORBIDDEN_INTERNAL_TRACKED_REF_RE = new RegExp(
+  `\\b${['SD', 'AIA'].join('')}[-\\s]?P\\d+\\b|\\u00a7\\d+\\.\\d+`,
+  'i',
+);
 const FORBIDDEN_PDPL_WRONG_ARTICLE_RE = new RegExp('\\bArt(?:\\.|icle)\\s*3' + '3\\b', 'i');
 const FORBIDDEN_KBD_RE = new RegExp('<' + 'kbd\\b', 'i');
 const FORBIDDEN_KEYEVENT_RE = new RegExp(
@@ -911,6 +915,9 @@ function scanTextLeaks(content, relPath, isVerifySelf, violations) {
     if (pat.test(content)) violations.push(`[ERR_PRC_ORIGIN_DENIED] Forbidden PRC registry/domain in ${relPath}`);
   }
   if (!isVerifySelf) {
+    if (FORBIDDEN_INTERNAL_TRACKED_REF_RE.test(content)) {
+      violations.push(`[INTERNAL-GOV-LEAK] Internal governance/section reference in ${relPath}`);
+    }
     for (const pat of FORBIDDEN_TELEMETRY_PATTERNS) {
       if (pat.test(content)) violations.push(`[TELEMETRY-FORBIDDEN] Forbidden telemetry SDK in ${relPath}`);
     }
