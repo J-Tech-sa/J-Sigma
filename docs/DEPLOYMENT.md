@@ -53,7 +53,7 @@ npm install --omit=optional --ignore-scripts @j-tech-sa/sigma
 
 For resource-constrained endpoints or environments that do not need native DuckDB bindings, install with `npm install --omit=optional --ignore-scripts @j-tech-sa/sigma` (or `pnpm install --frozen-lockfile --no-optional --ignore-scripts`):
 
-- **Measured Footprint Savings (Sealed Suite 4):** Omitting `@duckdb/node-api` reduces peak RSS by **`48.00%`** (`155.43 -> 80.82 MiB`, saving `76,396 KiB`) and lowers isolated process cold-start `p50` latency from `162.12 ms` to `95.59 ms` (`benchmarks/results/suite4-adversarial-portability.json`).
+- **Measured Footprint Savings (Sealed Suite 4):** Omitting `@duckdb/node-api` reduces peak RSS by **`43.12%`** (`140.27 -> 79.78 MiB`, saving `61,940 KiB`) and lowers isolated process cold-start `p50` latency from `183.51 ms` to `105.15 ms` (`benchmarks/results/suite4-adversarial-portability.json`).
 - **Fail-Closed DuckDB Guard:** All core compilers (including the zero-`node:*` `@j-tech-sa/sigma/compiler` edge subpath), built-in dialect plugins (`splunk_spl`, `sentinel_kql`, `qradar_aql`), `SqliteSigmaEngine`, and `InMemoryOpenSearchDslEngine` remain `100%` operational. Calling `DuckDbSigmaEngine.create()` fails closed cleanly with `ERR_SIGMA_DUCKDB_UNAVAILABLE`.
 
 ### Offline `.tarballs/` Air-Gap Install
