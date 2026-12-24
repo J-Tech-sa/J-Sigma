@@ -717,11 +717,16 @@ jobs:
           set -euo pipefail
           RELEASE_TAG="${GITHUB_REF_NAME}"
           VERSION="${RELEASE_TAG#v}"
-          gh release view "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
-            gh release create "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --title "${RELEASE_TAG}" --generate-notes
-          gh release upload "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" \
-            ".tarballs/j-tech-sa-sigma-${VERSION}.tgz" \
-            ".tarballs/j-tech-sa-sigma-${VERSION}.tgz.sha256" \
-            ".tarballs/manifest.json" \
-            ".tarballs/j-tech-sa-sigma-${VERSION}.cdx.json" \
-            --clobber
+          if gh release view "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx 'false'; then
+            echo "Release ${RELEASE_TAG} is already published (immutable); skipping upload."
+          else
+            gh release view "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+              gh release create "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --draft --title "${RELEASE_TAG}" --generate-notes
+            gh release upload "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" \
+              ".tarballs/j-tech-sa-sigma-${VERSION}.tgz" \
+              ".tarballs/j-tech-sa-sigma-${VERSION}.tgz.sha256" \
+              ".tarballs/manifest.json" \
+              ".tarballs/j-tech-sa-sigma-${VERSION}.cdx.json" \
+              --clobber
+            gh release edit "${RELEASE_TAG}" -R "${GITHUB_REPOSITORY}" --draft=false
+          fi

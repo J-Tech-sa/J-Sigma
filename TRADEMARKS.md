@@ -28,7 +28,7 @@ The software in this repository is licensed under the Apache License, Version 2.
 
 To maintain consistent origin attribution and avoid confusion:
 
-- Always write **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Airlock`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** in **English Latin letters** across all source code, package metadata, documentation, user interfaces (`UIs`), receipts, and logs.
+- Always write **`J-Tech`**, **`J-Sigma`**, **`J-TaaC`**, **`J-Decision`**, **`J-Airlock`**, **`J-Agent`**, **`J-Star`**, and **`J-Cyber`** in **English Latin letters** across all source code, package metadata, documentation, user interfaces, receipts, and logs.
 - Do not use phonetic transliterations, altered hyphenation, or altered capitalization when referring to these marks.
 
 ## Permitted & Prohibited Uses
