@@ -20,7 +20,7 @@
   <a href="src/core/plugins/index.ts"><img alt="Dialects: 6 Built-In" src="brand/assets/badge-dialects.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
-  <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://github.com/J-Tech-sa/J-Sigma">GitHub</a> · <a href="https://starify.thej.sa/">الموقع الرسمي</a>
+  <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://github.com/J-Tech-sa/J-Sigma">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Sigma/discussions">المناقشات</a> · <a href="https://starify.thej.sa/">الموقع الرسمي</a>
 </p>
 
 ---
@@ -365,5 +365,6 @@ const customRegistry = createDefaultSchemaRegistry().extend({
 - **صفر تتبع والالتزام بنظام حماية البيانات الشخصية (المادة 29):** لا يُجري `J-Sigma` أي اتصال خارجي (`0.0 B` خروج شبكي افتراضي)، وتفرض حزمة الاختبارات حارس الشبكة المحلي (`ERR_WAN_EGRESS_NONZERO` عبر `12` سطحاً شبكياً). استخدم دائماً عينات أحداث اصطناعية خالية من البيانات الشخصية التزاماً بمبادئ **المادة 29 من نظام حماية البيانات الشخصية السعودي (PDPL Article 29)**.
 - **الإبلاغ الأمني والحوكمة:** أبلغ عن أي ثغرات محتملة بسرية عبر [`SECURITY.md`](SECURITY.md) (`security@j-tech.sa`، إشعار استلام خلال `48h` وفرز وتقييم أولي خلال `5` أيام عمل). راجع [`CONTRIBUTING.md`](CONTRIBUTING.md) و[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) و[`CHANGELOG.md`](CHANGELOG.md) قبل إرسال طلبات الدمج.
 - **التراخيص والعلامات التجارية:** مرخص بموجب [رخصة Apache 2.0](LICENSE). راجع [`NOTICE`](NOTICE) لاعتماديات التشغيل (`yaml@2.9.1` `ISC`، `zod@^4.0.0` `MIT`، و`@duckdb/node-api@2.0.1-r.1` `MIT` اختيارياً) و[`TRADEMARKS.md`](TRADEMARKS.md) لسياسة العلامات التجارية.
+- **المصدر والموقع الرسمي:** طُوّر بواسطة [**`J-Tech`**](https://starify.thej.sa/) في الرياض، المملكة العربية السعودية — [`https://starify.thej.sa/`](https://starify.thej.sa/).
 
 </div>

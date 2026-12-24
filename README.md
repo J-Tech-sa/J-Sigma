@@ -20,7 +20,7 @@
   <a href="src/core/plugins/index.ts"><img alt="Dialects: 6 Built-In" src="brand/assets/badge-dialects.svg" height="20"></a>
   <a href="SECURITY.md"><img alt="WAN Egress: 0.0 B" src="brand/assets/badge-wan.svg" height="20"></a>
   <br>
-  <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/J-Tech-sa/J-Sigma">GitHub</a> · <a href="https://starify.thej.sa/">Website</a>
+  <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/J-Tech-sa/J-Sigma">GitHub</a> · <a href="https://github.com/J-Tech-sa/J-Sigma/discussions">Discussions</a> · <a href="https://starify.thej.sa/">Website</a>
 </p>
 
 ---
@@ -41,7 +41,7 @@
   - [Candid Single-Event Core Scope Disclosure](#candid-single-event-core-scope-disclosure)
 - [Documentation and Guides](#documentation-and-guides)
 - [J-Tech Ecosystem](#j-tech-ecosystem)
-- [Security Privacy and Apache-2.0 License](#security-privacy-and-apache-20-license)
+- [Security, Privacy, and Apache-2.0 License](#security-privacy-and-apache-20-license)
 
 ---
 
@@ -338,8 +338,9 @@ Built and maintained in Riyadh, Saudi Arabia under the **`J-Tech`** brand ([star
 
 ---
 
-## Security Privacy and Apache-2.0 License
+## Security, Privacy, and Apache-2.0 License
 
 - **Zero Telemetry & PDPL Article 29 Hygiene:** `J-Sigma` never initiates outbound network calls (`0.0 B` default WAN egress) and includes an offline socket/fetch guard in its test runner (`ERR_WAN_EGRESS_NONZERO` across `12` networking surfaces). Always use synthetic, anonymized event payloads when filing issues in accordance with **Saudi PDPL Article 29** residency principles.
 - **Security Reporting & Governance:** Report suspected ReDoS, parser, or query-escaping vulnerabilities privately via [`SECURITY.md`](SECURITY.md) (`security@j-tech.sa`; `48h` initial acknowledgment / `5` business days triage SLA). Review [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`CHANGELOG.md`](CHANGELOG.md) before opening pull requests.
 - **Licensing & Trademarks:** Licensed under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) for third-party dependency attributions (`yaml@2.9.1` `ISC`, `zod@^4.0.0` `MIT`, optional `@duckdb/node-api@2.0.1-r.1` `MIT`) and [`TRADEMARKS.md`](TRADEMARKS.md) for brand guidelines.
+- **Origin & Website:** Built by [**`J-Tech`**](https://starify.thej.sa/) in Riyadh, Saudi Arabia — [`https://starify.thej.sa/`](https://starify.thej.sa/).
