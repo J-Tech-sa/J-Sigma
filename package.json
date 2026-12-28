@@ -82,7 +82,7 @@
     "zod": "^4.0.0"
   },
   "optionalDependencies": {
-    "@duckdb/node-api": "2.0.1-r.1"
+    "@duckdb/node-api": "2.0.1-r.2"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
